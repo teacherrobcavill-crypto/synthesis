@@ -197,38 +197,55 @@
     display: block;
   }
 
-  .vital-diagram {
+  .vital-shot {
     background: #0d1320;
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    padding: 0.55rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
   }
-  .vital-diagram .vd-title {
+  .vital-shot img {
+    width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: zoom-in;
+    display: block;
+    background: #14181f;
+  }
+  .vital-shot .shot-cap {
     font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--muted);
     display: flex;
     justify-content: space-between;
+    align-items: center;
   }
-  .vital-chip-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
-  .v-chip {
-    background: var(--surface-2);
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.9rem;
+    z-index: 150;
+    padding: 2rem;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 80vh;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.38rem 0.65rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   }
-  .v-chip.hi { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.12); }
-  .v-chip.vi { border-color: var(--violet); color: var(--violet); background: rgba(167,139,250,0.12); }
-  .v-chip.am { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,0.12); }
-  .v-chip.em { border-color: var(--emerald); color: var(--emerald); background: rgba(52,211,153,0.12); }
+  .lightbox .lb-cap { color: var(--text); font-size: 1rem; font-weight: 600; text-align: center; }
 
   .unison-bars {
     display: flex;
@@ -456,14 +473,9 @@
             <li>Turn <strong>Keytrack OFF</strong> (music-note icon) so noise timbre doesn&rsquo;t shift pitch across keys.</li>
             <li>Route <strong>SMP &rarr; Filter 1</strong> so your filter shapes the noise alongside your oscillators.</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; SMP Panel</span><span style="color:var(--amber)">Noise Source</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip am">SMP: ON</span>
-              <span class="v-chip">Sample: White Noise</span>
-              <span class="v-chip">Keytrack: OFF</span>
-              <span class="v-chip hi">Dest: Filter 1</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_smp.jpg" alt="Vital SMP White Noise module" onclick="openLightbox(this.src, 'Vital — SMP Module: Select White Noise, turn Keytrack OFF, and route to Filter 1')" />
+            <div class="shot-cap"><span>Vital &bull; SMP Panel (White Noise)</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -501,13 +513,9 @@
             <li><strong>Detune (%):</strong> Controls pitch spread. Low (5&ndash;15%) = chorus shimmer; high (25%+) = wide EDM supersaw.</li>
             <li><strong>Watch CPU &amp; Phase:</strong> 7 unison voices &times; 4-note chord = 28 voices sounding at once!</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; OSC 1 Unison</span><span style="color:var(--cyan)">Stereo Width</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip hi">Unison: 7v</span>
-              <span class="v-chip hi">Detune: 20%</span>
-              <span class="v-chip">Stereo Spread: Auto</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_unison.jpg" alt="Vital OSC 1 Unison controls" onclick="openLightbox(this.src, 'Vital — OSC Unison: Set Voices (1v–16v) and Detune % for stereo width')" />
+            <div class="shot-cap"><span>Vital &bull; OSC 1 Unison Controls</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -549,12 +557,9 @@
             <li><strong>24 dB/oct (4-Pole):</strong> Steep, surgical roll-off (classic Moog ladder style). Great for <strong>punchy basses &amp; squelchy acid leads</strong>.</li>
             <li><strong>In Vital:</strong> Click the Filter 1 model menu (e.g. <strong>Analog 12dB</strong> vs <strong>Analog 24dB</strong>).</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; Filter 1 Model</span><span style="color:var(--violet)">Roll-off</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip vi">Analog 12dB (Gentler)</span>
-              <span class="v-chip vi">Analog 24dB (Steeper)</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_filter.jpg" alt="Vital Filter 1 Analog 12dB slope" onclick="openLightbox(this.src, 'Vital — Filter 1: Switch between Analog 12dB (2-pole) and Analog 24dB (4-pole), plus SMP routing & KEY TRK')" />
+            <div class="shot-cap"><span>Vital &bull; Filter 1 (Model, SMP &amp; KEY TRK)</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -591,13 +596,9 @@
             <li><strong>Mono (Voices = 1, Legato OFF):</strong> Only 1 note plays at a time. Every new note <strong>retriggers</strong> the Amp &amp; Filter envelopes.</li>
             <li><strong>Legato (Voices = 1, Legato ON):</strong> Overlapping notes change pitch <strong>without retriggering</strong> the envelopes—smooth, vocal-like phrasing.</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; Bottom-Right Voicing</span><span style="color:var(--emerald)">Voices</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip em">Voices: 1 (Mono)</span>
-              <span class="v-chip em">Legato: ON / OFF</span>
-              <span class="v-chip">Voices: 8+ (Poly)</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_voicing_glide.jpg" alt="Vital Voices and Legato controls" onclick="openLightbox(this.src, 'Vital — Bottom-Right Voicing: Set Voices (1 for Mono, 8+ for Poly) and toggle LEGATO')" />
+            <div class="shot-cap"><span>Vital &bull; Voices &amp; Legato Strip</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -635,14 +636,9 @@
             <li><strong>Legato + Glide:</strong> Slides pitch <em>only</em> when notes overlap (playing detached staccato notes skips the glide).</li>
             <li><strong>Always Glide toggle:</strong> Slides pitch from the last played note even when there is a gap between notes.</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; Glide Strip</span><span style="color:var(--emerald)">Portamento</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip em">Voices: 1</span>
-              <span class="v-chip em">Legato: ON</span>
-              <span class="v-chip hi">Glide: 0.20 s</span>
-              <span class="v-chip">Always: OFF/ON</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_voicing_glide.jpg" alt="Vital Glide and Always Glide controls" onclick="openLightbox(this.src, 'Vital — Glide / Portamento: Adjust GLIDE time, SLOPE, ALWAYS GLIDE, and LEGATO')" />
+            <div class="shot-cap"><span>Vital &bull; Glide &amp; Always Glide</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -677,16 +673,9 @@
             <li><strong>Velocity:</strong> Drag the <strong>Velocity</strong> mod source (right strip) onto <strong>Filter 1 Cutoff</strong> so harder hits open the filter brighter.</li>
             <li><strong>Key Tracking = <code>Note</code>:</strong> Vital labels Key Tracking as <strong>Note</strong> in the mod strip (or use the <strong>Key Track</strong> knob on Filter 1) so higher MIDI notes raise the cutoff.</li>
           </ul>
-          <div class="vital-diagram">
-            <div class="vd-title"><span>Vital &bull; Right Mod Strip</span><span style="color:var(--amber)">Drag &amp; Drop</span></div>
-            <div class="vital-chip-row">
-              <span class="v-chip am">Velocity</span>
-              <span class="v-chip">&rarr; Filter 1 Cutoff</span>
-            </div>
-            <div class="vital-chip-row">
-              <span class="v-chip hi">Note (Key Track)</span>
-              <span class="v-chip">&rarr; Filter 1 Cutoff</span>
-            </div>
+          <div class="vital-shot">
+            <img src="slides-media/vital_mod_expr.jpg" alt="Vital NOTE and VELOCITY mod sources" onclick="openLightbox(this.src, 'Vital — Expression Modulators: Drag NOTE (Key Tracking) or VELOCITY onto Filter 1 Cutoff')" />
+            <div class="shot-cap"><span>Vital &bull; NOTE (Key Track) &amp; VELOCITY</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -815,6 +804,12 @@
   </footer>
 </div>
 
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Zoomed Vital screenshot" />
+  <div class="lb-cap" id="lightboxCap"></div>
+</div>
+
 <!-- TEACHER MODAL -->
 <div class="modal-backdrop" id="teacherModal">
   <div class="modal-card">
@@ -884,8 +879,18 @@
   document.addEventListener('fullscreenchange', updateFsLabels);
   document.addEventListener('webkitfullscreenchange', updateFsLabels);
 
+  function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCap').textContent = caption || '';
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'Escape') { closeLightbox(); return; }
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
     if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
