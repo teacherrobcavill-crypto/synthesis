@@ -175,8 +175,69 @@
   }
   button.synth-btn:hover { border-color: var(--cyan); background: #223049; }
   button.synth-btn.active { background: var(--cyan); color: #0b0f17; border-color: var(--cyan); }
+  button.synth-btn.playing { background: var(--emerald); color: #0b0f17; border-color: var(--emerald); }
   button.synth-btn.stop { border-color: var(--rose); color: var(--rose); }
   button.synth-btn.stop:hover { background: rgba(251, 113, 133, 0.15); }
+
+  .route-highlight {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px dashed var(--amber);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.86rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .route-pill {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+  .route-pill.old { background: rgba(251,113,133,0.18); color: var(--rose); text-decoration: line-through; }
+  .route-pill.new { background: rgba(52,211,153,0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+
+  .mini-kbd {
+    position: relative;
+    display: flex;
+    height: 76px;
+    background: #080c13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    gap: 3px;
+    user-select: none;
+  }
+  .kbd-key {
+    flex: 1;
+    background: #e2e8f0;
+    color: #0f172a;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    transition: background 0.08s ease, transform 0.08s ease;
+  }
+  .kbd-key.lit {
+    background: var(--cyan);
+    color: #0b0f17;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+    transform: translateY(1px);
+  }
+  .kbd-key.retrig {
+    background: var(--amber);
+    color: #0b0f17;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+  }
 
   .slider-row {
     display: flex;
@@ -468,14 +529,17 @@
           <span class="badge amber">In Vital</span>
           <h3>Using the SMP (Sampler) Module</h3>
           <ul>
-            <li>Enable the <strong>SMP</strong> module on the right of the Oscillator section.</li>
+            <li>Find the <strong>SMP</strong> module at the <strong>bottom of the Oscillator section</strong> and enable it.</li>
             <li>Click the sample dropdown and choose <strong>White Noise</strong>.</li>
-            <li>Turn <strong>Keytrack OFF</strong> (music-note icon) so noise timbre doesn&rsquo;t shift pitch across keys.</li>
-            <li>Route <strong>SMP &rarr; Filter 1</strong> so your filter shapes the noise alongside your oscillators.</li>
+            <li><strong>Important routing step:</strong> By default, SMP routes straight to <strong>EFFECTS</strong> (bypassing the filter). Click <strong>&lt; EFFECTS &gt;</strong> on the bottom-left of SMP and change it to <strong>FILTER 1</strong>.</li>
           </ul>
+          <div class="route-highlight">
+            <span><strong>SMP Routing:</strong></span>
+            <span><span class="route-pill old">EFFECTS (default)</span> &rarr; <span class="route-pill new">FILTER 1</span></span>
+          </div>
           <div class="vital-shot">
-            <img src="slides-media/vital_smp.png" alt="Vital SMP White Noise module" onclick="openLightbox(this.src, 'Vital — SMP Module: Select White Noise, turn Keytrack OFF, and route to Filter 1')" />
-            <div class="shot-cap"><span>Vital &bull; SMP Panel (White Noise)</span><span>Click to zoom &#x1F50D;</span></div>
+            <img src="slides-media/vital_smp.png" alt="Vital SMP White Noise module" onclick="openLightbox(this.src, 'Vital — SMP Module (bottom of Oscillator section): Select White Noise and switch EFFECTS → FILTER 1')" />
+            <div class="shot-cap"><span>Vital &bull; SMP Panel (Bottom-Left: &lt; EFFECTS &gt; &rarr; FILTER 1)</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -489,13 +553,14 @@
 
       <div class="grid-2">
         <div class="demo-box">
-          <h3>Hear Unison Stacking</h3>
+          <h3>Hear Unison Stacking (Looping Saw)</h3>
           <div class="btn-row">
             <button class="synth-btn active" data-uni="1">1 Voice (Dry)</button>
             <button class="synth-btn" data-uni="3">3 Voices</button>
             <button class="synth-btn" data-uni="5">5 Voices</button>
             <button class="synth-btn" data-uni="7">7 Voices (Supersaw)</button>
-            <button class="synth-btn stop" onclick="stopAllAudio()">&#9632; Stop</button>
+            <button class="synth-btn" id="uniPlayBtn">&#9654; Play Loop</button>
+            <button class="synth-btn stop" id="uniStopBtn">&#9632; Stop</button>
           </div>
           <div class="slider-row">
             <label>Detune Spread</label>
@@ -507,15 +572,15 @@
 
         <div class="card">
           <span class="badge">In Vital</span>
-          <h3>OSC Unison Controls</h3>
+          <h3>OSC Unison &amp; Phase Controls</h3>
           <ul>
             <li><strong>Voices (1&ndash;16):</strong> Sets how many stacked copies play per note. Odd numbers keep a strong centre voice.</li>
             <li><strong>Detune (%):</strong> Controls pitch spread. Low (5&ndash;15%) = chorus shimmer; high (25%+) = wide EDM supersaw.</li>
-            <li><strong>Watch CPU &amp; Phase:</strong> 7 unison voices &times; 4-note chord = 28 voices sounding at once!</li>
+            <li><strong>Phase (180&deg; / 100%):</strong> Sets the waveform start angle and randomisation. Keeping Phase Randomisation high (<strong>100%</strong>) prevents all unison voices from starting at the exact same point and causing a harsh &ldquo;laser&rdquo; transient.</li>
           </ul>
           <div class="vital-shot">
-            <img src="slides-media/vital_unison.jpg" alt="Vital OSC 1 Unison controls" onclick="openLightbox(this.src, 'Vital — OSC Unison: Set Voices (1v–16v) and Detune % for stereo width')" />
-            <div class="shot-cap"><span>Vital &bull; OSC 1 Unison Controls</span><span>Click to zoom &#x1F50D;</span></div>
+            <img src="slides-media/vital_unison.jpg" alt="Vital OSC 1 Unison and Phase controls" onclick="openLightbox(this.src, 'Vital — OSC Unison (Voices & Detune %) and Phase (Start Angle & Randomisation %)')" />
+            <div class="shot-cap"><span>Vital &bull; OSC 1 Unison &amp; Phase Controls</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -534,7 +599,7 @@
             <button class="synth-btn active" id="slope12Btn">12 dB/oct (2-Pole)</button>
             <button class="synth-btn" id="slope24Btn">24 dB/oct (4-Pole)</button>
             <button class="synth-btn" id="slopePlayBtn">&#9654; Play Saw</button>
-            <button class="synth-btn stop" onclick="stopAllAudio()">&#9632; Stop</button>
+            <button class="synth-btn stop" id="slopeStopBtn">&#9632; Stop</button>
           </div>
           <div class="slider-row">
             <label>Cutoff</label>
@@ -551,11 +616,11 @@
 
         <div class="card">
           <span class="badge violet">Musical Uses &amp; Vital</span>
-          <h3>Choosing the Right Slope</h3>
+          <h3>Choosing the Right Filter Type &amp; Slope</h3>
           <ul>
-            <li><strong>12 dB/oct (2-Pole):</strong> Gentler roll-off that lets upper harmonics bleed through. Great for <strong>warm pads, strings &amp; brass</strong>.</li>
-            <li><strong>24 dB/oct (4-Pole):</strong> Steep, surgical roll-off (classic Moog ladder style). Great for <strong>punchy basses &amp; squelchy acid leads</strong>.</li>
-            <li><strong>In Vital:</strong> Click the Filter 1 model menu (e.g. <strong>Analog 12dB</strong> vs <strong>Analog 24dB</strong>).</li>
+            <li><strong>12 dB/oct (2-Pole):</strong> Gentler roll-off that lets upper harmonics bleed through—great for <strong>warm pads, strings &amp; brass</strong>.</li>
+            <li><strong>24 dB/oct (4-Pole):</strong> Steep roll-off—great for <strong>punchy basses &amp; squelchy acid leads</strong>.</li>
+            <li><strong>Reaching Filter Types in Vital:</strong> Click the <strong>Filter 1 model bar</strong> (<code>&lt; Analog : 12dB &gt;</code>). The <strong>left column</strong> picks the circuit character (<strong>Analog</strong>, <strong>Dirty</strong>, <strong>Ladder</strong> for classic Moog-style warmth, <strong>Digital</strong>, etc.) and the <strong>right column</strong> picks the slope (<strong>12dB</strong> or <strong>24dB</strong>).</li>
           </ul>
           <div class="grid-2" style="gap:0.65rem;">
             <div class="vital-shot">
@@ -587,7 +652,17 @@
           </div>
           <div class="btn-row">
             <button class="synth-btn" id="phrasePlayBtn">&#9654; Play Test Phrase</button>
-            <button class="synth-btn stop" onclick="stopAllAudio()">&#9632; Stop</button>
+            <button class="synth-btn stop" id="phraseStopBtn">&#9632; Stop</button>
+          </div>
+          <div class="mini-kbd" id="voicingKbd">
+            <div class="kbd-key" data-note="C4">C4</div>
+            <div class="kbd-key" data-note="D4">D4</div>
+            <div class="kbd-key" data-note="E4">E4</div>
+            <div class="kbd-key" data-note="F4">F4</div>
+            <div class="kbd-key" data-note="G4">G4</div>
+            <div class="kbd-key" data-note="A4">A4</div>
+            <div class="kbd-key" data-note="B4">B4</div>
+            <div class="kbd-key" data-note="C5">C5</div>
           </div>
           <div class="callout" id="voicingDesc">
             <strong>Polyphony:</strong> Multiple voices ring together—essential for chords and pads.
@@ -625,12 +700,12 @@
             <span class="val" id="glideVal">180 ms</span>
           </div>
           <div class="btn-row">
-            <button class="synth-btn" id="glideOctaveBtn">&#9654; Slide Octave (C4 &rarr; C5)</button>
-            <button class="synth-btn" id="glideMelodyBtn">&#9654; Play 3-Note Lead</button>
-            <button class="synth-btn stop" onclick="stopAllAudio()">&#9632; Stop</button>
+            <button class="synth-btn" id="glideOctaveBtn">&#9654; Bass Octave (C2 &rarr; C3)</button>
+            <button class="synth-btn" id="glideGfunkBtn">&#9654; Loop G-Funk Bass</button>
+            <button class="synth-btn stop" id="glideStopBtn">&#9632; Stop</button>
           </div>
           <div class="callout">
-            <strong>Tip:</strong> Set Glide to <code>0 ms</code> for crisp stepped notes, <code>40&ndash;90 ms</code> for subtle bass tightness, or <code>150&ndash;300 ms</code> for expressive West Coast synth leads.
+            <strong>Bass Sustain &amp; Glide:</strong> High sustain keeps the note ringing so you clearly hear the pitch sweep. Try <code>40&ndash;90 ms</code> for tight bass slides or <code>150&ndash;280 ms</code> for classic G-Funk.
           </div>
         </div>
 
@@ -674,14 +749,14 @@
 
         <div class="card">
           <span class="badge amber">In Vital</span>
-          <h3>Velocity &amp; Note Mod Sources</h3>
+          <h3>Velocity &amp; Note (Key Tracking) Setup</h3>
           <ul>
-            <li><strong>Velocity:</strong> Drag the <strong>Velocity</strong> mod source (right strip) onto <strong>Filter 1 Cutoff</strong> so harder hits open the filter brighter.</li>
-            <li><strong>Key Tracking = <code>Note</code>:</strong> Vital labels Key Tracking as <strong>Note</strong> in the mod strip (or use the <strong>Key Track</strong> knob on Filter 1) so higher MIDI notes raise the cutoff.</li>
+            <li><span class="v-chip am" style="padding:1px 6px; font-size:0.78rem;">VELOCITY</span> Drag onto <strong>Filter 1 Cutoff</strong> so harder hits open the filter brighter.</li>
+            <li><span class="v-chip hi" style="padding:1px 6px; font-size:0.78rem;">NOTE</span> Vital&rsquo;s name for <strong>Key Tracking</strong>. <strong>How to dial it in:</strong> lower the <strong>Filter Cutoff slider</strong> and play low notes to find a dark, warm sweet spot—then turn up the <strong>green/blue modulation dial</strong> (<code>Note &rarr; Cutoff</code>) all the way so high-pitched notes open the filter up to the higher frequencies.</li>
           </ul>
           <div class="vital-shot">
-            <img src="slides-media/vital_mod_expr.jpg" alt="Vital NOTE and VELOCITY mod sources" onclick="openLightbox(this.src, 'Vital — Expression Modulators: Drag NOTE (Key Tracking) or VELOCITY onto Filter 1 Cutoff')" />
-            <div class="shot-cap"><span>Vital &bull; NOTE (Key Track) &amp; VELOCITY</span><span>Click to zoom &#x1F50D;</span></div>
+            <img src="slides-media/vital_mod_expr.jpg" alt="Vital NOTE and VELOCITY mod sources" onclick="openLightbox(this.src, 'Vital — Drag NOTE (Key Tracking) or VELOCITY onto Filter 1 Cutoff, then turn up the green/blue modulation ring')" />
+            <div class="shot-cap"><span>Vital &bull; Top-Left: NOTE (Key Track) &amp; VELOCITY</span><span>Click to zoom &#x1F50D;</span></div>
           </div>
         </div>
       </div>
@@ -690,28 +765,38 @@
     <!-- SLIDE 8: CLASSROOM TASK -->
     <section class="slide">
       <div class="eyebrow">Hands-On Practice</div>
-      <h2>Classroom Task: 2-Part Vital Comparison</h2>
-      <p class="subtitle">Open <strong>Vital</strong> on an Init Preset and build two contrasting patches to hear all 6 Lesson 2 features in action:</p>
+      <h2>Classroom Task: Vital Sound Design</h2>
+      <p class="subtitle">Open <strong>Vital</strong> on an Init Preset and build these three patches to master Lesson 2&rsquo;s tools:</p>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="card">
           <span class="badge">Part 1 &bull; Wide Supersaw Pad</span>
-          <h3>Polyphony + Unison + 12 dB/oct + Noise</h3>
+          <h3>Poly + Unison + 12 dB + Noise</h3>
           <ul>
-            <li>Set <strong>Voices</strong> to <code>8+</code> (Polyphonic) so you can play 3&ndash;4 note chords.</li>
-            <li>On <strong>OSC 1</strong> (Saw), set <strong>Unison = 5&ndash;7 voices</strong> and <strong>Detune = ~18%</strong>.</li>
-            <li>Enable <strong>SMP &rarr; White Noise</strong> (Keytrack OFF), blend low (~10%), and route to <strong>Filter 1</strong>.</li>
-            <li>Set Filter 1 to <strong>Analog 12dB</strong> and drag <strong>Velocity &rarr; Cutoff</strong> for expressive chords.</li>
+            <li>Set <strong>Voices</strong> to <code>8+</code> (Polyphonic) for chords.</li>
+            <li>On <strong>OSC 1</strong> (Saw), set <strong>Unison = 5&ndash;7v</strong>, <strong>Detune = ~18%</strong>.</li>
+            <li>Enable <strong>SMP &rarr; White Noise</strong> and route <strong>&lt; EFFECTS &gt; &rarr; FILTER 1</strong>.</li>
+            <li>Set Filter 1 to <strong>Analog 12dB</strong> and drag <strong>Velocity &rarr; Cutoff</strong>.</li>
           </ul>
         </div>
         <div class="card">
           <span class="badge emerald">Part 2 &bull; Expressive Mono Lead</span>
-          <h3>Mono/Legato + Glide + 24 dB/oct + Note</h3>
+          <h3>Mono/Legato + Glide + 24 dB + Note</h3>
           <ul>
             <li>Switch <strong>Voices = 1</strong> and turn <strong>Legato ON</strong>.</li>
-            <li>Set <strong>Glide</strong> to <code>~180 ms</code> and test overlapping vs detached notes.</li>
-            <li>Switch Filter 1 to <strong>Analog 24dB</strong> with moderate Resonance for a focused lead tone.</li>
-            <li>Drag <strong>Note (Key Track) &rarr; Filter 1 Cutoff</strong> so high notes stay just as bright as low notes.</li>
+            <li>Set <strong>Glide</strong> to <code>~180 ms</code> (test overlapping vs detached notes).</li>
+            <li>Switch Filter 1 to <strong>Ladder 24dB</strong> for a focused lead tone.</li>
+            <li>Drag <strong>Note (Key Track) &rarr; Filter 1 Cutoff</strong> so higher pitches become brighter (higher cutoff) than lower pitches.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge amber">Part 3 &bull; Hi-Hat &amp; Cymbal</span>
+          <h3>White Noise Percussion (SMP)</h3>
+          <ul>
+            <li>Turn <strong>OSC 1 OFF</strong> and enable <strong>SMP &rarr; White Noise</strong> routed to <strong>FILTER 1</strong>.</li>
+            <li>Set Filter 1 to <strong>High-Pass</strong> (slider right) to remove low rumble.</li>
+            <li>On <strong>ENV 1</strong>: set <strong>Attack = 0 ms</strong>, <strong>Sustain = 0</strong>.</li>
+            <li>Use a <strong>short Decay</strong> (~60 ms) for a crisp <strong>closed hi-hat</strong>, or a <strong>long Decay/Release</strong> (600 ms+) for an <strong>open hi-hat / cymbal</strong>.</li>
           </ul>
         </div>
       </div>
@@ -730,9 +815,9 @@
       </div>
 
       <div class="quiz-wrap" id="quizGrid">
-        <div class="q-card" data-q="q1" data-ans="SMP (Sampler) with Keytrack OFF">
-          <h4>1. How do you add White Noise in Vital?</h4>
-          <button class="q-opt">SMP (Sampler) with Keytrack OFF</button>
+        <div class="q-card" data-q="q1" data-ans="SMP (Sampler) routed to Filter 1">
+          <h4>1. How do you add &amp; shape White Noise in Vital?</h4>
+          <button class="q-opt">SMP (Sampler) routed to Filter 1</button>
           <button class="q-opt">OSC 1 Sine with Unison</button>
           <button class="q-opt">LFO 1 set to Audio Rate</button>
         </div>
@@ -777,7 +862,7 @@
             <tr><th>Standard Term</th><th>What It Does</th><th>Where in Vital</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>White Noise Generator</strong></td><td>Aperiodic texture for breath &amp; transients</td><td><strong>SMP</strong> module &rarr; White Noise (Keytrack OFF)</td></tr>
+            <tr><td><strong>White Noise Generator</strong></td><td>Aperiodic texture for breath, hi-hats &amp; cymbals</td><td><strong>SMP</strong> module (bottom of OSCs) &rarr; White Noise &rarr; Filter 1</td></tr>
             <tr><td><strong>Unison Mode</strong></td><td>Detuned stereo voice stacking</td><td><strong>OSC Unison</strong> (Voices &amp; Detune %)</td></tr>
             <tr><td><strong>Filter Slope</strong></td><td>12 dB/oct (gentler) vs 24 dB/oct (steep)</td><td><strong>Filter 1</strong> model (Analog 12dB / 24dB)</td></tr>
             <tr><td><strong>Mono / Legato / Poly</strong></td><td>Voice count &amp; envelope retriggering</td><td>Bottom-right <strong>Voices</strong> &amp; <strong>Legato</strong></td></tr>
@@ -906,6 +991,12 @@
   let ctx = null;
   let activeNodes = [];
   let activeTimers = [];
+  let activeIntervals = [];
+  let uniPlaying = false;
+  let uniOscList = [];
+  let slopeF1 = null;
+  let slopeF2 = null;
+  let gfunkRunning = false;
 
   function ensureAudio() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -913,14 +1004,40 @@
     return ctx;
   }
 
+  function clearKbd() {
+    document.querySelectorAll('#voicingKbd .kbd-key').forEach((k) => k.classList.remove('lit', 'retrig'));
+  }
+
+  function resetPlayButtons() {
+    const up = document.getElementById('uniPlayBtn');
+    if (up) { up.classList.remove('playing'); up.innerHTML = '&#9654; Play Loop'; }
+    const sp = document.getElementById('slopePlayBtn');
+    if (sp) { sp.classList.remove('playing'); sp.innerHTML = '&#9654; Play Saw'; }
+    const pp = document.getElementById('phrasePlayBtn');
+    if (pp) { pp.classList.remove('playing'); pp.innerHTML = '&#9654; Play Test Phrase'; }
+    const gp = document.getElementById('glideGfunkBtn');
+    if (gp) { gp.classList.remove('playing'); gp.innerHTML = '&#9654; Loop G-Funk Bass'; }
+    const go = document.getElementById('glideOctaveBtn');
+    if (go) { go.classList.remove('playing'); }
+  }
+
   function stopAllAudio() {
     activeTimers.forEach((t) => clearTimeout(t));
     activeTimers = [];
+    activeIntervals.forEach((iv) => clearInterval(iv));
+    activeIntervals = [];
     activeNodes.forEach((n) => {
       try { if (n.stop) n.stop(); } catch {}
       try { n.disconnect(); } catch {}
     });
     activeNodes = [];
+    uniPlaying = false;
+    uniOscList = [];
+    slopeF1 = null;
+    slopeF2 = null;
+    gfunkRunning = false;
+    clearKbd();
+    resetPlayButtons();
   }
 
   function createNoiseBuffer(audioCtx) {
@@ -1005,10 +1122,10 @@
     const detuneMax = Number(uniDetuneSlider.value);
     const master = c.createGain();
     master.gain.setValueAtTime(0.001, now);
-    master.gain.exponentialRampToValueAtTime(0.24 / Math.sqrt(unisonVoices), now + 0.04);
-    master.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+    master.gain.exponentialRampToValueAtTime(0.22 / Math.sqrt(unisonVoices), now + 0.04);
     master.connect(c.destination);
     activeNodes.push(master);
+    uniOscList = [];
 
     for (let i = 0; i < unisonVoices; i++) {
       const osc = c.createOscillator();
@@ -1020,10 +1137,20 @@
       panner.pan.value = norm * 0.85;
       osc.connect(panner).connect(master);
       osc.start(now);
-      osc.stop(now + 2.25);
       activeNodes.push(osc, panner);
+      uniOscList.push({ osc, norm });
     }
+    uniPlaying = true;
+    const up = document.getElementById('uniPlayBtn');
+    up.classList.add('playing');
+    up.innerHTML = '&#9632; Playing Loop';
   }
+
+  document.getElementById('uniPlayBtn').onclick = () => {
+    if (uniPlaying) stopAllAudio();
+    else playUnisonDemo();
+  };
+  document.getElementById('uniStopBtn').onclick = stopAllAudio;
 
   document.querySelectorAll('[data-uni]').forEach((btn) => {
     btn.onclick = () => {
@@ -1036,13 +1163,13 @@
   });
   uniDetuneSlider.oninput = () => {
     uniDetuneVal.textContent = `${uniDetuneSlider.value} cents`;
+    const detuneMax = Number(uniDetuneSlider.value);
+    uniOscList.forEach(({ osc, norm }) => { osc.detune.value = norm * detuneMax; });
     renderUnisonBars();
   };
 
   // Slide 4: Filter Slopes (12 vs 24 dB/oct)
   let slopeMode = 12;
-  let slopeF1 = null;
-  let slopeF2 = null;
   const slopeCutSlider = document.getElementById('slopeCutSlider');
   const slopeCutVal = document.getElementById('slopeCutVal');
   const slopeResSlider = document.getElementById('slopeResSlider');
@@ -1086,6 +1213,7 @@
   }
 
   function playSlopeDemo() {
+    if (slopeF1) { stopAllAudio(); return; }
     stopAllAudio();
     const c = ensureAudio();
     const now = c.currentTime;
@@ -1108,6 +1236,10 @@
     osc.connect(slopeF1).connect(slopeF2).connect(gain).connect(c.destination);
     osc.start(now);
     activeNodes.push(osc, slopeF1, slopeF2, gain);
+
+    const sp = document.getElementById('slopePlayBtn');
+    sp.classList.add('playing');
+    sp.innerHTML = '&#9632; Playing Saw';
   }
 
   document.getElementById('slope12Btn').onclick = () => {
@@ -1125,6 +1257,7 @@
     drawSlopeCurve();
   };
   document.getElementById('slopePlayBtn').onclick = playSlopeDemo;
+  document.getElementById('slopeStopBtn').onclick = stopAllAudio;
   slopeCutSlider.oninput = () => {
     slopeCutVal.textContent = `${slopeCutSlider.value} Hz`;
     if (slopeF1) slopeF1.frequency.value = Number(slopeCutSlider.value);
@@ -1155,36 +1288,53 @@
     };
   });
 
+  function lightKey(noteName, cls, clearOthers) {
+    if (clearOthers) clearKbd();
+    const el = document.querySelector(`#voicingKbd .kbd-key[data-note="${noteName}"]`);
+    if (el) el.classList.add(cls);
+  }
+
   document.getElementById('phrasePlayBtn').onclick = () => {
     stopAllAudio();
     const c = ensureAudio();
     const now = c.currentTime;
-    const notes = [261.63, 329.63, 392.00]; // C4, E4, G4
+    const phrase = [
+      { note: 'C4', freq: 261.63 },
+      { note: 'E4', freq: 329.63 },
+      { note: 'G4', freq: 392.00 },
+      { note: 'C5', freq: 523.25 }
+    ];
+    const pp = document.getElementById('phrasePlayBtn');
+    pp.classList.add('playing');
+    pp.innerHTML = '&#9654; Playing...';
+
     if (voicingMode === 'poly') {
-      notes.forEach((freq, i) => {
+      phrase.forEach((item, i) => {
         const start = now + i * 0.32;
         const osc = c.createOscillator();
         osc.type = 'sawtooth';
-        osc.frequency.value = freq;
+        osc.frequency.value = item.freq;
         const f = c.createBiquadFilter();
         f.type = 'lowpass';
         f.frequency.setValueAtTime(2200, start);
-        f.frequency.exponentialRampToValueAtTime(450, start + 0.8);
+        f.frequency.exponentialRampToValueAtTime(450, start + 0.9);
         const g = c.createGain();
         g.gain.setValueAtTime(0.001, start);
-        g.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, start + 1.3);
+        g.gain.exponentialRampToValueAtTime(0.15, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 1.5);
         osc.connect(f).connect(g).connect(c.destination);
         osc.start(start);
-        osc.stop(start + 1.35);
+        osc.stop(start + 1.55);
         activeNodes.push(osc, f, g);
+        activeTimers.push(setTimeout(() => lightKey(item.note, 'lit', false), i * 320));
       });
+      activeTimers.push(setTimeout(() => { clearKbd(); resetPlayButtons(); }, 1850));
     } else if (voicingMode === 'mono') {
-      notes.forEach((freq, i) => {
+      phrase.forEach((item, i) => {
         const start = now + i * 0.36;
         const osc = c.createOscillator();
         osc.type = 'sawtooth';
-        osc.frequency.value = freq;
+        osc.frequency.value = item.freq;
         const f = c.createBiquadFilter();
         f.type = 'lowpass';
         f.frequency.setValueAtTime(2800, start);
@@ -1197,62 +1347,111 @@
         osc.start(start);
         osc.stop(start + 0.35);
         activeNodes.push(osc, f, g);
+        activeTimers.push(setTimeout(() => lightKey(item.note, 'retrig', true), i * 360));
       });
+      activeTimers.push(setTimeout(() => { clearKbd(); resetPlayButtons(); }, 1500));
     } else {
       const osc = c.createOscillator();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(notes[0], now);
-      osc.frequency.setValueAtTime(notes[1], now + 0.36);
-      osc.frequency.setValueAtTime(notes[2], now + 0.72);
+      phrase.forEach((item, i) => {
+        osc.frequency.setValueAtTime(item.freq, now + i * 0.36);
+        activeTimers.push(setTimeout(() => lightKey(item.note, 'lit', true), i * 360));
+      });
       const f = c.createBiquadFilter();
       f.type = 'lowpass';
       f.frequency.setValueAtTime(2600, now);
-      f.frequency.exponentialRampToValueAtTime(520, now + 1.15);
+      f.frequency.exponentialRampToValueAtTime(520, now + 1.45);
       const g = c.createGain();
       g.gain.setValueAtTime(0.001, now);
       g.gain.exponentialRampToValueAtTime(0.24, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
       osc.connect(f).connect(g).connect(c.destination);
       osc.start(now);
-      osc.stop(now + 1.3);
+      osc.stop(now + 1.65);
       activeNodes.push(osc, f, g);
+      activeTimers.push(setTimeout(() => { clearKbd(); resetPlayButtons(); }, 1650));
     }
   };
+  document.getElementById('phraseStopBtn').onclick = stopAllAudio;
 
-  // Slide 6: Glide / Portamento Demo
+  // Slide 6: Glide / Portamento Demo (High-Sustain Bass + Looping G-Funk Pattern)
   const glideSlider = document.getElementById('glideSlider');
   const glideVal = document.getElementById('glideVal');
   glideSlider.oninput = () => { glideVal.textContent = `${glideSlider.value} ms`; };
 
-  function playGlideSequence(freqs) {
+  function createBassVoice(c, startFreq) {
+    const osc1 = c.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(startFreq, c.currentTime);
+    const osc2 = c.createOscillator();
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(startFreq * 0.5, c.currentTime);
+    const subGain = c.createGain();
+    subGain.gain.value = 0.55;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 680;
+    f.Q.value = 4.2;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.32, c.currentTime + 0.02);
+    osc1.connect(f);
+    osc2.connect(subGain).connect(f);
+    f.connect(g).connect(c.destination);
+    osc1.start();
+    osc2.start();
+    activeNodes.push(osc1, osc2, subGain, f, g);
+    return { osc1, osc2, g };
+  }
+
+  document.getElementById('glideOctaveBtn').onclick = () => {
     stopAllAudio();
     const c = ensureAudio();
     const now = c.currentTime;
     const glideSec = Math.max(0.005, Number(glideSlider.value) / 1000);
-    const osc = c.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(freqs[0], now);
-    for (let i = 1; i < freqs.length; i++) {
-      const t = now + i * 0.45;
-      osc.frequency.setValueAtTime(freqs[i - 1], t);
-      osc.frequency.exponentialRampToValueAtTime(freqs[i], t + glideSec);
-    }
-    const f = c.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.value = 1800;
-    f.Q.value = 3.5;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
-    const total = freqs.length * 0.45 + 0.4;
-    g.gain.exponentialRampToValueAtTime(0.001, now + total);
-    osc.connect(f).connect(g).connect(c.destination);
-    osc.start(now);
-    osc.stop(now + total + 0.05);
-    activeNodes.push(osc, f, g);
-  }
-  document.getElementById('glideOctaveBtn').onclick = () => playGlideSequence([261.63, 523.25]);
-  document.getElementById('glideMelodyBtn').onclick = () => playGlideSequence([261.63, 392.00, 523.25]);
+    const { osc1, osc2, g } = createBassVoice(c, 65.41); // C2
+    osc1.frequency.setValueAtTime(65.41, now + 0.55);
+    osc1.frequency.exponentialRampToValueAtTime(130.81, now + 0.55 + glideSec);
+    osc2.frequency.setValueAtTime(32.705, now + 0.55);
+    osc2.frequency.exponentialRampToValueAtTime(65.405, now + 0.55 + glideSec);
+    g.gain.setValueAtTime(0.32, now + 1.45);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+    osc1.stop(now + 1.7);
+    osc2.stop(now + 1.7);
+    document.getElementById('glideOctaveBtn').classList.add('playing');
+    activeTimers.push(setTimeout(resetPlayButtons, 1700));
+  };
+
+  document.getElementById('glideGfunkBtn').onclick = () => {
+    if (gfunkRunning) { stopAllAudio(); gfunkRunning = false; return; }
+    stopAllAudio();
+    gfunkRunning = true;
+    const c = ensureAudio();
+    const pattern = [65.41, 65.41, 98.00, 116.54, 130.81, 98.00, 87.31, 98.00]; // C2, C2, G2, Bb2, C3, G2, F2, G2
+    const { osc1, osc2 } = createBassVoice(c, pattern[0]);
+    let step = 0;
+    let prevFreq = pattern[0];
+    const gp = document.getElementById('glideGfunkBtn');
+    gp.classList.add('playing');
+    gp.innerHTML = '&#9632; Playing G-Funk Loop';
+
+    const iv = setInterval(() => {
+      if (!gfunkRunning) return;
+      step = (step + 1) % pattern.length;
+      const target = pattern[step];
+      const t = c.currentTime;
+      const glideSec = Math.max(0.005, Number(glideSlider.value) / 1000);
+      osc1.frequency.cancelScheduledValues(t);
+      osc2.frequency.cancelScheduledValues(t);
+      osc1.frequency.setValueAtTime(prevFreq, t);
+      osc1.frequency.exponentialRampToValueAtTime(target, t + glideSec);
+      osc2.frequency.setValueAtTime(prevFreq * 0.5, t);
+      osc2.frequency.exponentialRampToValueAtTime(target * 0.5, t + glideSec);
+      prevFreq = target;
+    }, 290);
+    activeIntervals.push(iv);
+  };
+  document.getElementById('glideStopBtn').onclick = () => { gfunkRunning = false; stopAllAudio(); };
 
   // Slide 7: Velocity & Key Tracking Demo
   function playExprNote(freq, cutoff, amp) {

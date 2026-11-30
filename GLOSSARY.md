@@ -3,8 +3,8 @@
 Canonical domain terminology used across lessons, quizzes, and Vital plugin mappings.
 
 ## White Noise Generator
-An aperiodic sound source containing equal energy across all audible frequencies, used to add breath, snare snap, percussive transients, or airy texture to pitched oscillators.
-- **Vital UI mapping:** **SMP (Sampler)** module with the **White Noise** preset selected (typically with **Keytrack** turned off so pitch does not change across the keyboard).
+An aperiodic sound source containing equal energy across all audible frequencies, used to add breath, snare snap, hi-hats/cymbals, or airy texture to pitched oscillators.
+- **Vital UI mapping:** **SMP (Sampler)** module (at the bottom of the Oscillator section) with **White Noise** selected. By default SMP routes to **EFFECTS**—switch its destination dropdown to **Filter 1** so the filter shapes the noise.
 
 ## Unison Mode
 A voice-stacking technique that duplicates an oscillator's waveform into multiple slightly detuned copies panned across the stereo field to create a thicker, wider sound (such as a supersaw).
