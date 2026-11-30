@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 1 Synthesis Lessons | RJC Audio</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #131a29;
+    --border: #263248;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --teal: #2dd4bf;
+    --purple: #a78bfa;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top center, #1b2438 0%, var(--bg) 60%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(19, 26, 41, 0.9);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .back-link:hover { border-color: var(--blue); color: var(--blue); }
+  header {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 30px 24px 26px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 5px 13px; border-radius: 999px;
+    background: rgba(45,212,191,0.14); border: 1px solid rgba(45,212,191,0.4); color: var(--teal);
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 2.9rem); letter-spacing: -0.02em; }
+  header p { margin: 0 auto; max-width: 700px; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+
+  main {
+    max-width: 1080px;
+    width: 100%;
+    margin: 8px auto 60px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    flex: 1;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 22px;
+  }
+  .lesson-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .lesson-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+    border-color: var(--blue);
+  }
+  .lesson-card.teal:hover { border-color: var(--teal); }
+  .lesson-card.rose:hover { border-color: var(--rose); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .g-tag {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); color: var(--blue);
+  }
+  .teal .g-tag { background: rgba(45,212,191,0.16); color: var(--teal); }
+  .rose .g-tag { background: rgba(251,113,133,0.16); color: #fda4af; }
+  .status-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: rgba(52,211,153,0.16); color: var(--green);
+  }
+  .lesson-card h2 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.25; }
+  .lesson-card p { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .topic {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 16px; border-radius: 10px; font-weight: 800; font-size: 14px;
+    background: #1e293b; color: #fff; border: 1px solid #334155; transition: 0.15s;
+  }
+  .lesson-card:hover .cta { background: var(--blue); color: #0f172a; border-color: var(--blue); }
+  .lesson-card.teal:hover .cta { background: var(--teal); color: #0f172a; border-color: var(--teal); }
+  .lesson-card.rose:hover .cta { background: var(--rose); color: #0f172a; border-color: var(--rose); }
+
+  footer {
+    text-align: center; padding: 20px; font-size: 12.5px; color: #64748b;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+</style>
+</head>
+<body>
+  <nav class="topbar">
+    <a class="back-link" href="/">&larr; Back to Synthesis Suite</a>
+  </nav>
+
+  <header>
+    <div class="badge">Year 1 &bull; A-Level Music Technology</div>
+    <h1>Year 1 Synthesis Lessons</h1>
+    <p>Interactive classroom slide decks, live Web Audio synth demonstrations, Vital walkthroughs, and quick student understanding checks for Year 1.</p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-label">Classroom Presentations</div>
+      <div class="lessons-grid">
+        <a class="lesson-card" href="/slides">
+          <div>
+            <div class="card-top">
+              <span class="g-tag">Lesson 1 &bull; Slide Deck</span>
+              <span class="status-pill">Projector Ready</span>
+            </div>
+            <h2>Sound Synthesis: Building Blocks of Electronic Sound</h2>
+            <p>Full-screen interactive presentation covering Oscillators, Filters (LPF / HPF / BPF with live harmonics removal chart), looping ADSR Envelopes, LFOs, Vital screenshots, a 5-question student understanding check with Teacher Results, and Vital video walkthroughs.</p>
+            <div class="topics">
+              <span class="topic">10 Interactive Slides</span>
+              <span class="topic">Live Web Audio Demos</span>
+              <span class="topic">Harmonics Filter Chart</span>
+              <span class="topic">Vital Screenshots</span>
+              <span class="topic">Student Quiz + Teacher PIN</span>
+            </div>
+          </div>
+          <div class="cta">Launch Lesson 1 Slides &rarr;</div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-label">Year 1 Companion Resources</div>
+      <div class="lessons-grid">
+        <a class="lesson-card teal" href="/guide1-year1">
+          <div>
+            <div class="card-top">
+              <span class="g-tag">Extended Workbook</span>
+              <span class="status-pill">10 Modules</span>
+            </div>
+            <h2>Subtractive Synthesis: Deep Foundations</h2>
+            <p>Self-study first-year workbook covering every term and function in depth, with live practical listening labs, auto-saved written tasks, and teacher reports.</p>
+            <div class="topics">
+              <span class="topic">Listen &amp; Write Labs</span>
+              <span class="topic">All RAG Tiers</span>
+              <span class="topic">10-Q Mastery Quiz</span>
+            </div>
+          </div>
+          <div class="cta">Open Year 1 Workbook &rarr;</div>
+        </a>
+
+        <a class="lesson-card rose" href="https://qmcollege-my.sharepoint.com/:v:/g/personal/rob_cavill_qmc_ac_uk/IQCe6BtYgyLDTpO_o49LrX_HAaXw6y6iriAWWqm4KEP155E?e=cHPW5G" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <span class="g-tag">Vital Video &bull; Part 1</span>
+            </div>
+            <h2>Vital Training — Oscillators, Filters &amp; LFO Basics</h2>
+            <p>Walkthrough inside Vital showing Basic Shapes in OSC 1, enabling FILTER 1 (LPF / BPF / HPF), and shaping sound from scratch.</p>
+          </div>
+          <div class="cta">Watch Part 1 on SharePoint &#8599;</div>
+        </a>
+
+        <a class="lesson-card rose" href="https://qmcollege-my.sharepoint.com/:v:/g/personal/rob_cavill_qmc_ac_uk/IQDWCjr6lETDR5Yaic0Y05C1AR6F3yXgK8VqQQexSUWRYTg?e=MnvYPx" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="card-top">
+              <span class="g-tag">Vital Video &bull; Part 2</span>
+            </div>
+            <h2>Vital Training — Using Modulators</h2>
+            <p>Walkthrough inside Vital demonstrating drag-and-drop Envelope and LFO routing to Filter Cutoff, Pitch, and Level.</p>
+          </div>
+          <div class="cta">Watch Part 2 on SharePoint &#8599;</div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    RJC Audio &bull; Year 1 A-Level Music Technology &bull; Hosted on Cloudflare Pages
+  </footer>
+</body>
+</html>

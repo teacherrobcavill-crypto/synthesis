@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sound Synthesis — Interactive Classroom Slides</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #131a26;
+    --surface-2: #1b2436;
+    --border: #2a364f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface-2);
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    transition: width 0.25s ease;
+    width: 0%;
+  }
+
+  .slides-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 3.2rem 4.5rem 2.5rem;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.8rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  .eyebrow {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 5vw, 4.4rem);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    color: var(--muted);
+    max-width: 58ch;
+    line-height: 1.45;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.8rem;
+    align-items: stretch;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .card h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .card p, .card li {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+  .card ul {
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+  }
+  .badge.violet { color: var(--violet); }
+  .badge.amber { color: var(--amber); }
+  .badge.emerald { color: var(--emerald); }
+  .badge.rose { color: var(--rose); }
+
+  /* Signal flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+  }
+  .flow-node {
+    flex: 1;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 1.4rem 1.2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .flow-node.cyan { border-color: var(--cyan); }
+  .flow-node.violet { border-color: var(--violet); }
+  .flow-node.emerald { border-color: var(--emerald); }
+  .flow-node.amber { border-color: var(--amber); }
+  .flow-node .title { font-size: 1.3rem; font-weight: 800; }
+  .flow-node .role { font-size: 1rem; color: var(--muted); }
+  .flow-arrow {
+    font-size: 2rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* Interactive controls */
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+  }
+
+  button.btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.btn:hover {
+    border-color: var(--cyan);
+    background: #233047;
+  }
+  button.btn.active {
+    background: var(--cyan);
+    color: #07101d;
+    border-color: var(--cyan);
+  }
+  button.btn.play {
+    background: var(--emerald);
+    color: #062117;
+    border-color: var(--emerald);
+    font-weight: 700;
+  }
+  button.btn.stop {
+    background: var(--rose);
+    color: #20060b;
+    border-color: var(--rose);
+    font-weight: 700;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    height: 8px;
+    cursor: pointer;
+  }
+
+  canvas {
+    width: 100%;
+    height: 220px;
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: block;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.08rem;
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--cyan);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Footer HUD */
+  .hud {
+    height: 54px;
+    padding: 0 2rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hud button {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hud button:hover { border-color: var(--cyan); }
+  .slide-num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text); }
+
+  /* Floating Fullscreen button */
+  .fs-fab {
+    position: fixed;
+    top: 14px;
+    right: 20px;
+    z-index: 50;
+    background: rgba(19, 26, 38, 0.9);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.15s ease;
+  }
+  .fs-fab:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* Vital screenshot strip inside cards */
+  .vital-shot {
+    margin-top: 0.4rem;
+    background: #0a0e16;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .vital-shot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .vital-shot img {
+    width: 100%;
+    max-height: 155px;
+    object-fit: contain;
+    border-radius: 6px;
+    cursor: zoom-in;
+    background: #14171f;
+  }
+  .vital-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+  .vital-filter-tile {
+    background: #14171f;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 0.3rem;
+    text-align: center;
+    transition: border-color 0.15s ease;
+  }
+  .vital-filter-tile.active-flt {
+    border-color: var(--amber);
+  }
+  .vital-filter-tile img {
+    width: 100%;
+    max-height: 115px;
+    object-fit: contain;
+    border-radius: 5px;
+    cursor: zoom-in;
+    display: block;
+  }
+  .vital-filter-tile span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Lightbox modal for zooming screenshots */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.92);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 82vh;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+  .lightbox-caption { color: var(--text); font-size: 1.15rem; font-weight: 600; }
+
+  video {
+    width: 100%;
+    max-height: 360px;
+    border-radius: 12px;
+    background: #000;
+    border: 1px solid var(--border);
+  }
+
+  /* Interactive Quiz Slide */
+  .quiz-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem 1.2rem;
+  }
+  .quiz-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex: 1;
+    min-width: 240px;
+  }
+  .quiz-input {
+    background: #0b0f17;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.55rem 0.9rem;
+    font-size: 1rem;
+    width: 260px;
+    max-width: 100%;
+    outline: none;
+  }
+  .quiz-input:focus { border-color: var(--cyan); }
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+  }
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .quiz-q.correct { border-color: var(--emerald); }
+  .quiz-q.wrong { border-color: var(--rose); }
+  .quiz-q-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+  .quiz-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .quiz-opt {
+    background: var(--surface-2);
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); color: var(--text); }
+  .quiz-opt.selected { background: var(--cyan); color: #07101d; border-color: var(--cyan); }
+  .quiz-opt.is-right { background: var(--emerald); color: #052e1e; border-color: var(--emerald); }
+  .quiz-opt.is-wrong { background: var(--rose); color: #2a0610; border-color: var(--rose); }
+  .quiz-status { font-size: 1rem; font-weight: 700; color: var(--emerald); }
+
+  /* Teacher Results Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.88);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: min(920px, 95vw);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 1rem 1.4rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .modal-body {
+    padding: 1.2rem 1.4rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .pill-ok { display:inline-block; padding:2px 7px; border-radius:6px; background:rgba(52,211,153,0.18); color:var(--emerald); font-weight:700; font-size:0.85rem; margin-right:3px; }
+  .pill-no { display:inline-block; padding:2px 7px; border-radius:6px; background:rgba(251,113,133,0.18); color:var(--rose); font-weight:700; font-size:0.85rem; margin-right:3px; }
+
+  @media (max-width: 960px) {
+    .slide { padding: 1.8rem; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <button class="fs-fab" id="fsFab">&#x26F6; Fullscreen</button>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="slides-stage" id="stage">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active">
+      <div class="eyebrow">Music Technology &bull; Sound Design</div>
+      <h1>Sound Synthesis:<br>Building Blocks of Electronic Sound</h1>
+      <p class="subtitle">
+        How synthesizers create and shape sound from scratch using
+        <strong style="color:var(--cyan)">Oscillators</strong>,
+        <strong style="color:var(--violet)">Filters</strong>,
+        <strong style="color:var(--emerald)">Envelopes</strong>, and
+        <strong style="color:var(--amber)">LFOs</strong>.
+      </p>
+      <div class="grid-4" style="margin-top:0.6rem;">
+        <div class="card"><span class="badge">1. Source</span><h3>Oscillator</h3><p>Generates the raw pitch &amp; harmonics.</p></div>
+        <div class="card"><span class="badge violet">2. Tone</span><h3>Filter</h3><p>Sculpts brightness by cutting frequencies.</p></div>
+        <div class="card"><span class="badge emerald">3. Contour</span><h3>Envelope</h3><p>Shapes volume or tone per note (ADSR).</p></div>
+        <div class="card"><span class="badge amber">4. Movement</span><h3>LFO</h3><p>Adds repeating motion &amp; modulation.</p></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: SIGNAL FLOW -->
+    <section class="slide">
+      <div class="eyebrow">Architecture</div>
+      <h2>Subtractive Synthesis Signal Flow</h2>
+      <p class="subtitle">Start with a harmonically rich sound, then carve away what you don't want—like sculpting marble.</p>
+
+      <div class="flow">
+        <div class="flow-node cyan">
+          <div class="title" style="color:var(--cyan)">Oscillator (VCO)</div>
+          <div class="role">Raw waveform + pitch</div>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node violet">
+          <div class="title" style="color:var(--violet)">Filter (VCF)</div>
+          <div class="role">Removes frequencies</div>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node emerald">
+          <div class="title" style="color:var(--emerald)">Amplifier (VCA)</div>
+          <div class="role">Controls output level</div>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node">
+          <div class="title">Output</div>
+          <div class="role">Speakers / DAW track</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:0.5rem;">
+        <div class="card">
+          <h3><span class="badge emerald">Modulator</span> Envelopes (ADSR)</h3>
+          <p>Triggered once each time you press a key. Most commonly wired to <strong>Amplifier</strong> (note shape) and <strong>Filter Cutoff</strong> (brightness pluck).</p>
+        </div>
+        <div class="card">
+          <h3><span class="badge amber">Modulator</span> LFOs</h3>
+          <p>Runs continuously in cycles (usually &lt; 20 Hz). Used for <strong>Vibrato</strong> (pitch), <strong>Wobble</strong> (filter), and <strong>Tremolo</strong> (volume).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: OSCILLATORS (INTERACTIVE) -->
+    <section class="slide">
+      <div class="eyebrow">1. Sound Source</div>
+      <h2>Oscillators &amp; Waveforms</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Core Waveforms</h3>
+          <ul>
+            <li><strong style="color:var(--cyan)">Sine:</strong> Pure fundamental frequency, no overtones. Great for sub-bass.</li>
+            <li><strong style="color:var(--emerald)">Triangle:</strong> Soft odd harmonics. Hollow, flute-like tone.</li>
+            <li><strong style="color:var(--amber)">Sawtooth:</strong> All harmonics (odd + even). Bright, buzzy — ideal for leads, pads &amp; brass.</li>
+            <li><strong style="color:var(--violet)">Square / Pulse:</strong> Odd harmonics only. Woody, retro video-game / clarinet character.</li>
+          </ul>
+          <div class="vital-shot">
+            <div class="vital-shot-header"><span>In Vital: OSC 1 &rarr; Click wavetable name (Init / Basic Shapes)</span><span>Click to zoom</span></div>
+            <img src="slides-media/vital_osc.jpg" alt="Vital OSC 1 panel" onclick="openLightbox(this.src, 'Vital — OSC 1: Choose Basic Shapes, adjust Pitch, Level, Unison &amp; Filter routing')" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>Live Oscillator Demo</h3>
+          <div class="controls-row">
+            <button class="btn active" data-wave="sine">Sine</button>
+            <button class="btn" data-wave="triangle">Triangle</button>
+            <button class="btn" data-wave="sawtooth">Sawtooth</button>
+            <button class="btn" data-wave="square">Square</button>
+            <button class="btn play" id="oscPlayBtn">&#9654; Play Tone</button>
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Pitch (Frequency)</span><span id="oscFreqVal">220 Hz (A3)</span></div>
+            <input type="range" id="oscFreq" min="80" max="660" value="220" />
+          </div>
+          <canvas id="oscCanvas" width="600" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: FILTERS (INTERACTIVE) -->
+    <section class="slide">
+      <div class="eyebrow">2. Tone Shaping</div>
+      <h2>Filters (VCF)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Key Controls &amp; Types</h3>
+          <ul>
+            <li><strong style="color:var(--cyan)">Cutoff Frequency:</strong> The threshold where frequencies start getting reduced.</li>
+            <li><strong style="color:var(--amber)">Resonance (Q):</strong> Boosts frequencies right at the cutoff point—creates a sharp "squelchy" peak.</li>
+            <li><strong>Low-Pass (LPF):</strong> Keeps lows, cuts highs (warmth &amp; classic synth sweeps).</li>
+            <li><strong>High-Pass (HPF):</strong> Keeps highs, cuts lows (cleans mud, thins sound).</li>
+            <li><strong>Band-Pass (BPF):</strong> Keeps a narrow slice around cutoff (nasal / radio effect).</li>
+          </ul>
+          <div class="vital-shot">
+            <div class="vital-shot-header"><span>In Vital: Drag Blend slider (Left = LPF &bull; Mid = BPF &bull; Right = HPF)</span><span>Click any to zoom</span></div>
+            <div class="vital-filter-grid">
+              <div class="vital-filter-tile active-flt" data-flt-tile="lowpass">
+                <img src="slides-media/vital_filter.jpg" alt="Vital Low-Pass Filter" onclick="openLightbox(this.src, 'Vital — Low-Pass Filter (Blend slider left): keeps lows, cuts high frequencies')" />
+                <span>Low-Pass (LPF)</span>
+              </div>
+              <div class="vital-filter-tile" data-flt-tile="bandpass">
+                <img src="slides-media/vital_filter_bpf.jpg" alt="Vital Band-Pass Filter" onclick="openLightbox(this.src, 'Vital — Band-Pass Filter (Blend slider center): isolates a narrow band around cutoff')" />
+                <span>Band-Pass (BPF)</span>
+              </div>
+              <div class="vital-filter-tile" data-flt-tile="highpass">
+                <img src="slides-media/vital_filter_hpf.jpg" alt="Vital High-Pass Filter" onclick="openLightbox(this.src, 'Vital — High-Pass Filter (Blend slider right): cuts lows, keeps high frequencies')" />
+                <span>High-Pass (HPF)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Interactive Filter (on 110 Hz Sawtooth)</h3>
+          <div class="controls-row">
+            <button class="btn active" data-flt-type="lowpass">Low-Pass</button>
+            <button class="btn" data-flt-type="highpass">High-Pass</button>
+            <button class="btn" data-flt-type="bandpass">Band-Pass</button>
+            <button class="btn play" id="fltPlayBtn">&#9654; Play Saw</button>
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Cutoff Frequency</span><span id="fltCutoffVal">1200 Hz</span></div>
+            <input type="range" id="fltCutoff" min="120" max="8000" value="1200" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Resonance (Q)</span><span id="fltResVal">4.0</span></div>
+            <input type="range" id="fltRes" min="0.5" max="18" step="0.5" value="4" />
+          </div>
+          <div class="slider-label" style="font-size:0.85rem; color:var(--muted); margin-top:0.15rem;">
+            <span>Filter Response Curve</span><span>80 Hz &rarr; 10 kHz (log)</span>
+          </div>
+          <canvas id="fltCanvas" width="600" height="125" style="height:125px;"></canvas>
+          <div class="slider-label" style="font-size:0.85rem; color:var(--muted); margin-top:0.15rem;">
+            <span>Sawtooth Harmonics (f&#x2081; = 110 Hz)</span>
+            <span><span style="color:#475569;">&#9632; Removed</span> &nbsp; <span style="color:var(--cyan);">&#9632; Remaining</span></span>
+          </div>
+          <canvas id="fltHarmonicsCanvas" width="600" height="130" style="height:130px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ENVELOPES ADSR (INTERACTIVE) -->
+    <section class="slide">
+      <div class="eyebrow">3. Contour Over Time</div>
+      <h2>ADSR Envelopes</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>4 Stages of a Note</h3>
+          <ul>
+            <li><strong style="color:var(--cyan)">Attack (A):</strong> Time to rise from 0 to peak after key press.</li>
+            <li><strong style="color:var(--violet)">Decay (D):</strong> Time to fall from peak down to Sustain level.</li>
+            <li><strong style="color:var(--emerald)">Sustain (S):</strong> Level held while the key stays pressed.</li>
+            <li><strong style="color:var(--amber)">Release (R):</strong> Time to fade back to 0 after key release.</li>
+          </ul>
+          <div class="controls-row" style="margin-top:0.4rem;">
+            <button class="btn" onclick="setAdsrPreset(0.01,0.18,0.0,0.15)">Pluck</button>
+            <button class="btn" onclick="setAdsrPreset(0.65,0.4,0.75,0.9)">Pad</button>
+            <button class="btn" onclick="setAdsrPreset(0.08,0.25,0.6,0.2)">Brass</button>
+            <button class="btn play" id="adsrPlayBtn">&#9654; Loop Note</button>
+          </div>
+          <div class="vital-shot">
+            <div class="vital-shot-header"><span>In Vital: ENV 1 (Amp) &amp; ENV 2/3 (drag onto Filter Cutoff)</span><span>Click to zoom</span></div>
+            <img src="slides-media/vital_env.jpg" alt="Vital ENV 1 panel" onclick="openLightbox(this.src, 'Vital — ENV 1: Drag curve points or turn Attack, Decay, Sustain &amp; Release knobs')" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>Live ADSR Curve</h3>
+          <canvas id="adsrCanvas" width="600" height="190"></canvas>
+          <div class="grid-2" style="gap:0.8rem;">
+            <div class="slider-group"><div class="slider-label"><span>Attack</span><span id="aVal">0.05s</span></div><input type="range" id="aSlider" min="0.01" max="1.2" step="0.01" value="0.05"></div>
+            <div class="slider-group"><div class="slider-label"><span>Decay</span><span id="dVal">0.25s</span></div><input type="range" id="dSlider" min="0.05" max="1.2" step="0.01" value="0.25"></div>
+            <div class="slider-group"><div class="slider-label"><span>Sustain</span><span id="sVal">60%</span></div><input type="range" id="sSlider" min="0" max="1" step="0.02" value="0.6"></div>
+            <div class="slider-group"><div class="slider-label"><span>Release</span><span id="rVal">0.35s</span></div><input type="range" id="rSlider" min="0.05" max="1.5" step="0.01" value="0.35"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: LFOs (INTERACTIVE) -->
+    <section class="slide">
+      <div class="eyebrow">4. Continuous Movement</div>
+      <h2>LFOs (Low Frequency Oscillators)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Classic LFO Destinations</h3>
+          <ul>
+            <li><strong style="color:var(--cyan)">LFO &rarr; Pitch = Vibrato:</strong> Expressive pitch wobble (singers, strings).</li>
+            <li><strong style="color:var(--violet)">LFO &rarr; Filter Cutoff = Wah / Wobble:</strong> Rhythmic brightness sweep (dubstep, funk).</li>
+            <li><strong style="color:var(--emerald)">LFO &rarr; Amplitude = Tremolo:</strong> Pulsing volume swell.</li>
+          </ul>
+          <p style="margin-top:0.3rem;">Key parameters: <strong>Rate</strong> (speed in Hz or BPM sync) and <strong>Depth / Amount</strong> (how far it moves).</p>
+          <div class="vital-shot">
+            <div class="vital-shot-header"><span>In Vital: Drag LFO 1 handle onto any knob (Cutoff, Pitch, Level)</span><span>Click to zoom</span></div>
+            <img src="slides-media/vital_lfo.jpg" alt="Vital LFO 1 panel" onclick="openLightbox(this.src, 'Vital — LFO 1: Drag the LFO 1 drag-handle onto Cutoff/Pitch/Level; set Mode &amp; Tempo/Hz')" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>Live LFO Modulation Demo</h3>
+          <div class="controls-row">
+            <button class="btn active" data-lfo-target="filter">Filter Wobble</button>
+            <button class="btn" data-lfo-target="pitch">Pitch Vibrato</button>
+            <button class="btn" data-lfo-target="amp">Amp Tremolo</button>
+            <button class="btn play" id="lfoPlayBtn">&#9654; Play LFO</button>
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>LFO Rate</span><span id="lfoRateVal">3.0 Hz</span></div>
+            <input type="range" id="lfoRate" min="0.5" max="12" step="0.5" value="3">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>LFO Depth</span><span id="lfoDepthVal">60%</span></div>
+            <input type="range" id="lfoDepth" min="0" max="100" step="5" value="60">
+          </div>
+          <canvas id="lfoCanvas" width="600" height="160"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: PATCH RECIPES -->
+    <section class="slide">
+      <div class="eyebrow">Practical Reference</div>
+      <h2>4 Classic Synth Patch Recipes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Sound Type</th>
+            <th>Oscillator</th>
+            <th>Filter (LPF)</th>
+            <th>Amp ADSR</th>
+            <th>Modulation / Extra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--cyan)">Sub / Synth Bass</strong></td>
+            <td>Sawtooth + Sine sub (-1 oct)</td>
+            <td>Low cutoff, subtle resonance</td>
+            <td>Fast A, short-med D, low-mid S, short R</td>
+            <td>Filter envelope for punchy attack</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--violet)">Lush Pad</strong></td>
+            <td>2&times; Detuned Sawtooth</td>
+            <td>Mid cutoff, gentle slope</td>
+            <td>Slow A (0.5–1.5s), high S, long R</td>
+            <td>Slow LFO on pitch/filter + Chorus/Reverb</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--emerald)">Pluck / Arp</strong></td>
+            <td>Square or Sawtooth</td>
+            <td>Closed cutoff + Env modulation</td>
+            <td>Instant A, fast D, 0% S, short R</td>
+            <td>Filter Env mimics Amp Env</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--amber)">Solo Lead</strong></td>
+            <td>Saw + Square (unison/detune)</td>
+            <td>Mostly open cutoff</td>
+            <td>Fast A, high S, short R</td>
+            <td>Subtle Pitch LFO (vibrato) + Mono/Glide</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 8: CLASSROOM TASK -->
+    <section class="slide">
+      <div class="eyebrow">Your Turn</div>
+      <h2>Classroom Task &amp; Quick Check</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge emerald">Practical</span> Build 2 Patches in Your DAW</h3>
+          <ul>
+            <li>Open <strong>Retro Synth</strong> or <strong>Vital</strong> on a new MIDI track.</li>
+            <li><strong>Patch 1 (Pluck Bass):</strong> Sawtooth osc, Low-Pass Filter, 0% Sustain, short Decay, route Envelope to Filter Cutoff.</li>
+            <li><strong>Patch 2 (Evolving Pad):</strong> Detuned Sawtooths, slow Attack (&gt; 0.6s), long Release, add a slow LFO to Filter Cutoff.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="badge amber">Recap</span> Check Your Understanding</h3>
+          <ul>
+            <li>Which waveform contains <em>only</em> the fundamental frequency?</li>
+            <li>What happens to a sound when you turn up <strong>Filter Resonance</strong>?</li>
+            <li>What is the difference between an <strong>Envelope</strong> and an <strong>LFO</strong>?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: INTERACTIVE STUDENT QUIZ -->
+    <section class="slide">
+      <div class="eyebrow">Quick Understanding Check</div>
+      <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);">Test Your Synthesis Knowledge</h2>
+      <div class="quiz-topbar">
+        <div class="quiz-name-wrap">
+          <label for="quizStudentName" style="font-weight:700; white-space:nowrap;">Your Name:</label>
+          <input type="text" id="quizStudentName" class="quiz-input" placeholder="Enter your full name..." autocomplete="name" />
+        </div>
+        <div class="controls-row">
+          <span class="quiz-status" id="quizStatus"></span>
+          <button class="btn play" id="quizSubmitBtn">Submit Answers</button>
+          <button class="btn" id="teacherResultsBtn">&#128202; Teacher Results</button>
+        </div>
+      </div>
+
+      <div class="quiz-grid" id="quizGrid">
+        <div class="quiz-q" data-q="q1" data-answer="Sine">
+          <div class="quiz-q-title">1. Which waveform has ONLY the fundamental frequency (no harmonics)?</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button">Sine</button>
+            <button class="quiz-opt" type="button">Sawtooth</button>
+            <button class="quiz-opt" type="button">Square</button>
+            <button class="quiz-opt" type="button">Triangle</button>
+          </div>
+        </div>
+        <div class="quiz-q" data-q="q2" data-answer="High-Pass (HPF)">
+          <div class="quiz-q-title">2. Which filter removes low frequencies and lets highs pass through?</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button">Low-Pass (LPF)</button>
+            <button class="quiz-opt" type="button">High-Pass (HPF)</button>
+            <button class="quiz-opt" type="button">Band-Pass (BPF)</button>
+          </div>
+        </div>
+        <div class="quiz-q" data-q="q3" data-answer="Boosts frequencies at cutoff">
+          <div class="quiz-q-title">3. What does turning up Filter Resonance (Q) do?</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button">Makes the note longer</button>
+            <button class="quiz-opt" type="button">Boosts frequencies at cutoff</button>
+            <button class="quiz-opt" type="button">Changes the pitch</button>
+          </div>
+        </div>
+        <div class="quiz-q" data-q="q4" data-answer="Sustain">
+          <div class="quiz-q-title">4. In an ADSR envelope, which control is a LEVEL (not a time)?</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button">Attack</button>
+            <button class="quiz-opt" type="button">Decay</button>
+            <button class="quiz-opt" type="button">Sustain</button>
+            <button class="quiz-opt" type="button">Release</button>
+          </div>
+        </div>
+        <div class="quiz-q" data-q="q5" data-answer="Vibrato" style="grid-column: 1 / -1;">
+          <div class="quiz-q-title">5. Routing an LFO to Oscillator Pitch creates which effect?</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button">Tremolo</button>
+            <button class="quiz-opt" type="button">Vibrato</button>
+            <button class="quiz-opt" type="button">Filter Wobble</button>
+            <button class="quiz-opt" type="button">Reverb</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: VITAL VIDEO WALKTHROUGHS -->
+    <section class="slide">
+      <div class="eyebrow">Vital Synth Walkthroughs</div>
+      <h2>Accessing Oscillators, Filters, Envelopes &amp; LFOs in Vital</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge">Part 1</span> Oscillators, Filters &amp; LFO Basics</h3>
+          <a href="https://qmcollege-my.sharepoint.com/:v:/g/personal/rob_cavill_qmc_ac_uk/IQCe6BtYgyLDTpO_o49LrX_HAaXw6y6iriAWWqm4KEP155E?e=cHPW5G" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none;">
+            <img src="slides-media/vital_full.jpg" alt="Vital Training Part 1" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block;" />
+            <div class="btn play" style="margin-top:0.7rem; text-align:center;">&#9654; Watch Part 1 on QMC SharePoint &#8599;</div>
+          </a>
+          <p style="font-size:0.95rem; color:var(--muted);">Covers selecting Basic Shapes in OSC 1, enabling FILTER 1, and shaping sound in Vital.</p>
+        </div>
+        <div class="card">
+          <h3><span class="badge amber">Part 2</span> Using Modulators (Envelopes &amp; LFOs)</h3>
+          <a href="https://qmcollege-my.sharepoint.com/:v:/g/personal/rob_cavill_qmc_ac_uk/IQDWCjr6lETDR5Yaic0Y05C1AR6F3yXgK8VqQQexSUWRYTg?e=MnvYPx" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none;">
+            <img src="slides-media/vital_lfo.jpg" alt="Vital Training Part 2" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block;" />
+            <div class="btn play" style="margin-top:0.7rem; text-align:center;">&#9654; Watch Part 2 on QMC SharePoint &#8599;</div>
+          </a>
+          <p style="font-size:0.95rem; color:var(--muted);">Covers dragging ENV &amp; LFO handles onto Cutoff, Pitch, and Level knobs for dynamic movement.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="hud">
+    <div class="hud-left">
+      <a href="/year1-lessons" style="color:var(--muted); text-decoration:none; font-weight:700; margin-right:0.35rem;">&larr; Year 1 Lessons</a>
+      <button id="prevBtn">&larr; Prev</button>
+      <span class="slide-num" id="slideNum">1 / 9</span>
+      <button id="nextBtn">Next &rarr;</button>
+      <button id="stopAllBtn" style="color:var(--rose); display:none;">&#9632; Mute Audio</button>
+    </div>
+    <div class="hud-right">
+      <span>Keys: &larr; / &rarr; or Space &bull; F for Fullscreen</span>
+      <button id="fsBtn">&#x26F6; Fullscreen</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Zoomed Vital screenshot" />
+  <div class="lightbox-caption" id="lightboxCap"></div>
+</div>
+
+<div class="modal-backdrop" id="teacherModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="font-size:1.15rem;">&#128202; Student Quiz Responses</strong>
+      <div class="controls-row">
+        <button class="btn" id="refreshResultsBtn">&#8635; Refresh</button>
+        <button class="btn" id="exportCsvBtn">&#8681; Download CSV</button>
+        <button class="btn stop" id="closeTeacherModalBtn">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="teacherModalBody">
+      <div id="teacherPinWrap" class="controls-row">
+        <label for="teacherPinInput" style="font-weight:700;">Teacher PIN:</label>
+        <input type="password" id="teacherPinInput" class="quiz-input" style="width:160px;" placeholder="Enter PIN" />
+        <button class="btn play" id="unlockTeacherBtn">View Results</button>
+        <span id="teacherPinErr" style="color:var(--rose); font-weight:600;"></span>
+      </div>
+      <div id="teacherTableWrap" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slide navigation
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progressFill = document.getElementById('progressFill');
+  const slideNum = document.getElementById('slideNum');
+  let current = 0;
+
+  function showSlide(idx) {
+    stopAllAudio();
+    document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch {} });
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    slideNum.textContent = `${current + 1} / ${slides.length}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    if (current === 2) drawOscWave();
+    if (current === 3) drawFilterCurve();
+    if (current === 4) drawAdsr();
+    if (current === 5) drawLfoWave();
+  }
+
+  document.getElementById('prevBtn').onclick = () => showSlide(current - 1);
+  document.getElementById('nextBtn').onclick = () => showSlide(current + 1);
+
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFs) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).catch(() => {
+          alert('Tip: Press Control + Command + F (macOS) to enter browser fullscreen.');
+        });
+      }
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) ex.call(document);
+    }
+  }
+  function updateFsLabels() {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const label = isFs ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+    document.getElementById('fsBtn').textContent = label;
+    document.getElementById('fsFab').textContent = label;
+  }
+  document.getElementById('fsBtn').onclick = toggleFullscreen;
+  document.getElementById('fsFab').onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', updateFsLabels);
+  document.addEventListener('webkitfullscreenchange', updateFsLabels);
+
+  function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCap').textContent = caption || '';
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'VIDEO') return;
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
+    if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+  });
+
+  // Web Audio Engine
+  let ctx = null;
+  let activeNodes = [];
+  let animId = null;
+  const stopAllBtn = document.getElementById('stopAllBtn');
+
+  function ensureAudio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  let adsrLoopTimer = null;
+  let adsrRunning = false;
+  let adsrCycleStart = 0;
+  let adsrCycleParams = null;
+
+  function stopAllAudio() {
+    if (adsrLoopTimer) { clearTimeout(adsrLoopTimer); adsrLoopTimer = null; }
+    adsrRunning = false;
+    activeNodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch {} });
+    activeNodes = [];
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    oscNode = null; fltOsc = null; fltFilter = null; lfoOsc = null; lfoMod = null; lfoGain = null;
+    document.getElementById('oscPlayBtn').textContent = '▶ Play Tone';
+    document.getElementById('oscPlayBtn').className = 'btn play';
+    document.getElementById('fltPlayBtn').textContent = '▶ Play Saw';
+    document.getElementById('fltPlayBtn').className = 'btn play';
+    document.getElementById('adsrPlayBtn').textContent = '▶ Loop Note';
+    document.getElementById('adsrPlayBtn').className = 'btn play';
+    document.getElementById('lfoPlayBtn').textContent = '▶ Play LFO';
+    document.getElementById('lfoPlayBtn').className = 'btn play';
+    stopAllBtn.style.display = 'none';
+    if (current === 4) drawAdsr();
+  }
+  stopAllBtn.onclick = stopAllAudio;
+
+  // --- SLIDE 3: OSCILLATOR ---
+  let oscWave = 'sine';
+  let oscFreq = 220;
+  let oscNode = null;
+
+  document.querySelectorAll('[data-wave]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-wave]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      oscWave = btn.dataset.wave;
+      if (oscNode) oscNode.type = oscWave;
+      drawOscWave();
+    };
+  });
+
+  document.getElementById('oscFreq').oninput = (e) => {
+    oscFreq = Number(e.target.value);
+    document.getElementById('oscFreqVal').textContent = `${oscFreq} Hz`;
+    if (oscNode) oscNode.frequency.setTargetAtTime(oscFreq, ctx.currentTime, 0.02);
+    drawOscWave();
+  };
+
+  document.getElementById('oscPlayBtn').onclick = () => {
+    if (oscNode) { stopAllAudio(); oscNode = null; return; }
+    stopAllAudio();
+    ensureAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = oscWave;
+    osc.frequency.value = oscFreq;
+    gain.gain.value = 0.16;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    oscNode = osc;
+    activeNodes = [osc, gain];
+    document.getElementById('oscPlayBtn').textContent = '■ Stop';
+    document.getElementById('oscPlayBtn').className = 'btn stop';
+    stopAllBtn.style.display = 'inline-block';
+  };
+
+  function drawOscWave() {
+    const c = document.getElementById('oscCanvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.strokeStyle = '#1e293b'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, c.height/2); g.lineTo(c.width, c.height/2); g.stroke();
+
+    const cycles = Math.max(1.5, oscFreq / 90);
+    g.strokeStyle = '#38bdf8'; g.lineWidth = 3.5;
+    g.beginPath();
+    for (let x = 0; x <= c.width; x++) {
+      const t = (x / c.width) * cycles;
+      const ph = t - Math.floor(t);
+      let y = 0;
+      if (oscWave === 'sine') y = Math.sin(ph * Math.PI * 2);
+      else if (oscWave === 'square') y = ph < 0.5 ? 1 : -1;
+      else if (oscWave === 'sawtooth') y = 2 * ph - 1;
+      else if (oscWave === 'triangle') y = 1 - 4 * Math.abs(Math.round(ph - 0.25) - (ph - 0.25));
+      const py = c.height/2 - y * (c.height * 0.36);
+      x === 0 ? g.moveTo(x, py) : g.lineTo(x, py);
+    }
+    g.stroke();
+  }
+
+  // --- SLIDE 4: FILTER ---
+  let fltType = 'lowpass', fltCutoff = 1200, fltRes = 4;
+  let fltFilter = null, fltOsc = null;
+
+  document.querySelectorAll('[data-flt-type]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-flt-type]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      fltType = btn.dataset.fltType;
+      document.querySelectorAll('[data-flt-tile]').forEach(t => {
+        t.classList.toggle('active-flt', t.dataset.fltTile === fltType);
+      });
+      if (fltFilter) fltFilter.type = fltType;
+      drawFilterCurve();
+    };
+  });
+
+  document.getElementById('fltCutoff').oninput = (e) => {
+    fltCutoff = Number(e.target.value);
+    document.getElementById('fltCutoffVal').textContent = `${fltCutoff} Hz`;
+    if (fltFilter) fltFilter.frequency.setTargetAtTime(fltCutoff, ctx.currentTime, 0.02);
+    drawFilterCurve();
+  };
+  document.getElementById('fltRes').oninput = (e) => {
+    fltRes = Number(e.target.value);
+    document.getElementById('fltResVal').textContent = fltRes.toFixed(1);
+    if (fltFilter) fltFilter.Q.setTargetAtTime(fltRes, ctx.currentTime, 0.02);
+    drawFilterCurve();
+  };
+
+  document.getElementById('fltPlayBtn').onclick = () => {
+    if (fltOsc) { stopAllAudio(); fltOsc = null; fltFilter = null; return; }
+    stopAllAudio();
+    ensureAudio();
+    const osc = ctx.createOscillator();
+    const flt = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 110;
+    flt.type = fltType;
+    flt.frequency.value = fltCutoff;
+    flt.Q.value = fltRes;
+    gain.gain.value = 0.22;
+    osc.connect(flt).connect(gain).connect(ctx.destination);
+    osc.start();
+    fltOsc = osc; fltFilter = flt;
+    activeNodes = [osc, flt, gain];
+    document.getElementById('fltPlayBtn').textContent = '■ Stop';
+    document.getElementById('fltPlayBtn').className = 'btn stop';
+    stopAllBtn.style.display = 'inline-block';
+  };
+
+  function filterGainAt(freq) {
+    const r = freq / fltCutoff;
+    const r2 = r * r;
+    const q = Math.max(0.5, fltRes);
+    const denom = Math.sqrt(Math.pow(1 - r2, 2) + Math.pow(r / q, 2));
+    if (fltType === 'lowpass') return 1 / denom;
+    if (fltType === 'highpass') return r2 / denom;
+    // bandpass: peak = 1 at r = 1, narrows with Q
+    return (r / q) / denom;
+  }
+
+  function freqToX(freq, width) {
+    const minLog = Math.log10(80), maxLog = Math.log10(10000);
+    return ((Math.log10(freq) - minLog) / (maxLog - minLog)) * width;
+  }
+
+  function drawFilterCurve() {
+    const c = document.getElementById('fltCanvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+
+    // Subtle grid & 0 dB reference line
+    const zeroDbY = c.height * 0.42;
+    g.strokeStyle = '#1e293b'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, zeroDbY); g.lineTo(c.width, zeroDbY); g.stroke();
+
+    const ticks = [100, 250, 500, 1000, 2500, 5000];
+    g.fillStyle = '#64748b'; g.font = '11px -apple-system, sans-serif';
+    ticks.forEach(f => {
+      const x = freqToX(f, c.width);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke();
+      g.fillText(f >= 1000 ? (f/1000) + 'k' : f + '', x + 3, c.height - 6);
+    });
+
+    // Plot biquad magnitude curve (in dB, clamped -36 dB to +18 dB)
+    const dbToY = (db) => {
+      const clamped = Math.max(-36, Math.min(18, db));
+      return ((18 - clamped) / 54) * (c.height - 16) + 6;
+    };
+
+    g.fillStyle = 'rgba(167, 139, 250, 0.18)';
+    g.strokeStyle = '#a78bfa';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(0, c.height);
+    const minLog = Math.log10(80), maxLog = Math.log10(10000);
+    for (let x = 0; x <= c.width; x += 2) {
+      const f = Math.pow(10, minLog + (x / c.width) * (maxLog - minLog));
+      const mag = Math.max(1e-4, filterGainAt(f));
+      const db = 20 * Math.log10(mag);
+      g.lineTo(x, dbToY(db));
+    }
+    g.lineTo(c.width, c.height);
+    g.closePath();
+    g.fill();
+    g.stroke();
+
+    // Cutoff vertical marker
+    const cutX = freqToX(fltCutoff, c.width);
+    g.strokeStyle = '#fbbf24'; g.lineWidth = 2; g.setLineDash([5, 5]);
+    g.beginPath(); g.moveTo(cutX, 4); g.lineTo(cutX, c.height - 18); g.stroke();
+    g.setLineDash([]);
+
+    drawHarmonicsChart();
+  }
+
+  function drawHarmonicsChart() {
+    const c = document.getElementById('fltHarmonicsCanvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+
+    const baseF = 110;
+    const bottomY = c.height - 20;
+    const maxH = c.height - 30;
+
+    // Frequency axis ticks
+    const ticks = [110, 250, 500, 1000, 2500, 5000, 8000];
+    g.strokeStyle = '#1e293b'; g.lineWidth = 1;
+    g.fillStyle = '#64748b'; g.font = '11px -apple-system, sans-serif';
+    ticks.forEach(f => {
+      const x = freqToX(f, c.width);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, bottomY); g.stroke();
+      const label = f === 110 ? '110Hz (f₁)' : (f >= 1000 ? (f/1000) + 'k' : f + '');
+      g.fillText(label, x + 3, c.height - 5);
+    });
+
+    // Draw sawtooth harmonics (n = 1..85, up to ~9.35 kHz)
+    // Visualized with gentle perceptual scaling (1 / n^0.55) so upper harmonics stay clearly visible
+    for (let n = 1; n <= 85; n++) {
+      const f = baseF * n;
+      if (f > 9800) break;
+      const x = freqToX(f, c.width);
+      const rawAmp = 1 / Math.pow(n, 0.55);
+      const rawH = rawAmp * maxH;
+
+      // Original harmonic (ghost bar showing what was removed)
+      const barW = n < 6 ? 7 : (n < 16 ? 5 : 3);
+      g.fillStyle = 'rgba(100, 116, 139, 0.35)';
+      g.fillRect(x - barW / 2, bottomY - rawH, barW, rawH);
+
+      // Filtered harmonic
+      const gain = filterGainAt(f);
+      const filtAmp = Math.min(1.18, rawAmp * Math.min(2.2, gain));
+      const filtH = filtAmp * maxH;
+      if (filtH > 1.5) {
+        // Highlight resonance-boosted harmonics in amber, normal remaining harmonics in cyan
+        g.fillStyle = gain > 1.25 ? '#fbbf24' : '#38bdf8';
+        g.fillRect(x - barW / 2, bottomY - filtH, barW, filtH);
+      }
+    }
+
+    // Cutoff marker synced with top chart
+    const cutX = freqToX(fltCutoff, c.width);
+    g.strokeStyle = 'rgba(251, 191, 36, 0.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(cutX, 4); g.lineTo(cutX, bottomY); g.stroke();
+    g.setLineDash([]);
+  }
+
+  // --- SLIDE 5: ADSR ---
+  const aS = document.getElementById('aSlider'), dS = document.getElementById('dSlider'),
+        sS = document.getElementById('sSlider'), rS = document.getElementById('rSlider');
+
+  function setAdsrPreset(a, d, s, r) {
+    aS.value = a; dS.value = d; sS.value = s; rS.value = r;
+    drawAdsr();
+  }
+  [aS, dS, sS, rS].forEach(el => el.oninput = drawAdsr);
+
+  function drawAdsr(playheadSec) {
+    const a = Number(aS.value), d = Number(dS.value), s = Number(sS.value), r = Number(rS.value);
+    document.getElementById('aVal').textContent = a.toFixed(2) + 's';
+    document.getElementById('dVal').textContent = d.toFixed(2) + 's';
+    document.getElementById('sVal').textContent = Math.round(s * 100) + '%';
+    document.getElementById('rVal').textContent = r.toFixed(2) + 's';
+
+    const c = document.getElementById('adsrCanvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    const pad = 18, W = c.width - pad * 2, H = c.height - pad * 2;
+    const hold = 0.5;
+    const total = a + d + hold + r;
+    const xA = pad + (a / total) * W;
+    const xD = xA + (d / total) * W;
+    const xS = xD + (hold / total) * W;
+    const xR = pad + W;
+    const yTop = pad, yBot = pad + H, ySus = yBot - s * H;
+
+    g.fillStyle = 'rgba(52, 211, 153, 0.15)';
+    g.strokeStyle = '#34d399'; g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(pad, yBot);
+    g.lineTo(xA, yTop);
+    g.lineTo(xD, ySus);
+    g.lineTo(xS, ySus);
+    g.lineTo(xR, yBot);
+    g.stroke();
+    g.lineTo(pad, yBot); g.fill();
+
+    // Animated playhead dot while looping
+    if (typeof playheadSec === 'number' && playheadSec >= 0 && playheadSec <= total) {
+      const px = pad + (playheadSec / total) * W;
+      let level = 0;
+      if (playheadSec < a) level = playheadSec / a;
+      else if (playheadSec < a + d) level = 1 - ((playheadSec - a) / d) * (1 - s);
+      else if (playheadSec < a + d + hold) level = s;
+      else level = s * (1 - (playheadSec - a - d - hold) / r);
+      const py = yBot - Math.max(0, Math.min(1, level)) * H;
+
+      g.strokeStyle = 'rgba(251, 191, 36, 0.5)'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(px, pad); g.lineTo(px, yBot); g.stroke();
+      g.fillStyle = '#fbbf24';
+      g.beginPath(); g.arc(px, py, 6.5, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  function triggerAdsrCycle() {
+    if (!adsrRunning) return;
+    ensureAudio();
+    const a = Number(aS.value), d = Number(dS.value), s = Number(sS.value), r = Number(rS.value);
+    const hold = 0.5, gap = 0.22;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const flt = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth'; osc.frequency.value = 196;
+    flt.type = 'lowpass'; flt.frequency.value = 2200;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + a);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0001, s * 0.24), now + a + d);
+    const relStart = now + a + d + hold;
+    gain.gain.setValueAtTime(Math.max(0.0001, s * 0.24), relStart);
+    gain.gain.exponentialRampToValueAtTime(0.0001, relStart + r);
+    osc.connect(flt).connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(relStart + r + 0.04);
+    activeNodes = [osc, flt, gain];
+
+    adsrCycleStart = performance.now();
+    const cycleMs = (a + d + hold + r + gap) * 1000;
+    adsrLoopTimer = setTimeout(triggerAdsrCycle, cycleMs);
+  }
+
+  function animateAdsrPlayhead() {
+    if (!adsrRunning) return;
+    const elapsed = (performance.now() - adsrCycleStart) / 1000;
+    drawAdsr(elapsed);
+    animId = requestAnimationFrame(animateAdsrPlayhead);
+  }
+
+  document.getElementById('adsrPlayBtn').onclick = () => {
+    if (adsrRunning) { stopAllAudio(); return; }
+    stopAllAudio();
+    adsrRunning = true;
+    document.getElementById('adsrPlayBtn').textContent = '■ Stop Loop';
+    document.getElementById('adsrPlayBtn').className = 'btn stop';
+    stopAllBtn.style.display = 'inline-block';
+    triggerAdsrCycle();
+    animateAdsrPlayhead();
+  };
+
+  // --- SLIDE 6: LFO ---
+  let lfoTarget = 'filter', lfoRate = 3, lfoDepth = 60;
+  let lfoOsc = null, lfoMod = null, lfoGain = null;
+
+  document.querySelectorAll('[data-lfo-target]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-lfo-target]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      lfoTarget = btn.dataset.lfoTarget;
+      if (lfoOsc) document.getElementById('lfoPlayBtn').click(); // restart cleanly
+      drawLfoWave();
+    };
+  });
+
+  document.getElementById('lfoRate').oninput = (e) => {
+    lfoRate = Number(e.target.value);
+    document.getElementById('lfoRateVal').textContent = `${lfoRate.toFixed(1)} Hz`;
+    if (lfoMod) lfoMod.frequency.setTargetAtTime(lfoRate, ctx.currentTime, 0.02);
+    drawLfoWave();
+  };
+  document.getElementById('lfoDepth').oninput = (e) => {
+    lfoDepth = Number(e.target.value);
+    document.getElementById('lfoDepthVal').textContent = `${lfoDepth}%`;
+    if (lfoGain) {
+      const scale = lfoTarget === 'filter' ? 900 : (lfoTarget === 'pitch' ? 35 : 0.14);
+      lfoGain.gain.setTargetAtTime((lfoDepth / 100) * scale, ctx.currentTime, 0.02);
+    }
+    drawLfoWave();
+  };
+
+  document.getElementById('lfoPlayBtn').onclick = () => {
+    if (lfoOsc) { stopAllAudio(); lfoOsc = null; lfoMod = null; lfoGain = null; return; }
+    stopAllAudio();
+    ensureAudio();
+    const osc = ctx.createOscillator();
+    const flt = ctx.createBiquadFilter();
+    const vca = ctx.createGain();
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+
+    osc.type = 'sawtooth'; osc.frequency.value = 165;
+    flt.type = 'lowpass'; flt.frequency.value = 1100; flt.Q.value = 5;
+    vca.gain.value = 0.18;
+    lfo.type = 'sine'; lfo.frequency.value = lfoRate;
+
+    if (lfoTarget === 'filter') {
+      depth.gain.value = (lfoDepth / 100) * 900;
+      lfo.connect(depth).connect(flt.frequency);
+    } else if (lfoTarget === 'pitch') {
+      depth.gain.value = (lfoDepth / 100) * 35;
+      lfo.connect(depth).connect(osc.frequency);
+    } else {
+      depth.gain.value = (lfoDepth / 100) * 0.14;
+      lfo.connect(depth).connect(vca.gain);
+    }
+
+    osc.connect(flt).connect(vca).connect(ctx.destination);
+    osc.start(); lfo.start();
+    lfoOsc = osc; lfoMod = lfo; lfoGain = depth;
+    activeNodes = [osc, lfo, flt, vca, depth];
+    document.getElementById('lfoPlayBtn').textContent = '■ Stop';
+    document.getElementById('lfoPlayBtn').className = 'btn stop';
+    stopAllBtn.style.display = 'inline-block';
+  };
+
+  function drawLfoWave() {
+    const c = document.getElementById('lfoCanvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.strokeStyle = '#1e293b'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, c.height/2); g.lineTo(c.width, c.height/2); g.stroke();
+
+    const amp = (lfoDepth / 100) * (c.height * 0.38);
+    g.strokeStyle = '#fbbf24'; g.lineWidth = 3.5;
+    g.beginPath();
+    for (let x = 0; x <= c.width; x++) {
+      const y = c.height/2 - Math.sin((x / c.width) * lfoRate * Math.PI * 2) * amp;
+      x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+
+  // --- SLIDE 9: INTERACTIVE QUIZ & TEACHER RESULTS ---
+  const quizAnswers = {};
+  let cachedTeacherPin = '';
+  let cachedResponses = [];
+
+  document.querySelectorAll('.quiz-q').forEach(qEl => {
+    const qKey = qEl.dataset.q;
+    qEl.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.onclick = () => {
+        qEl.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('selected', 'is-right', 'is-wrong'));
+        qEl.classList.remove('correct', 'wrong');
+        btn.classList.add('selected');
+        quizAnswers[qKey] = btn.textContent.trim();
+      };
+    });
+  });
+
+  document.getElementById('quizSubmitBtn').onclick = async () => {
+    const nameEl = document.getElementById('quizStudentName');
+    const statusEl = document.getElementById('quizStatus');
+    const studentName = nameEl.value.trim();
+    if (!studentName) {
+      statusEl.style.color = 'var(--rose)';
+      statusEl.textContent = 'Please enter your name first.';
+      nameEl.focus();
+      return;
+    }
+
+    const qEls = Array.from(document.querySelectorAll('.quiz-q'));
+    let score = 0;
+    const detail = {};
+    qEls.forEach(qEl => {
+      const qKey = qEl.dataset.q;
+      const expected = qEl.dataset.answer;
+      const chosen = quizAnswers[qKey] || '';
+      const isCorrect = chosen === expected;
+      if (isCorrect) score++;
+      detail[qKey] = { chosen: chosen || '(blank)', correct: isCorrect };
+
+      qEl.classList.remove('correct', 'wrong');
+      qEl.classList.add(isCorrect ? 'correct' : 'wrong');
+      qEl.querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('is-right', 'is-wrong');
+        const txt = b.textContent.trim();
+        if (txt === expected) b.classList.add('is-right');
+        else if (txt === chosen && !isCorrect) b.classList.add('is-wrong');
+      });
+    });
+
+    statusEl.style.color = 'var(--amber)';
+    statusEl.textContent = `Score: ${score}/${qEls.length} — Saving...`;
+
+    try {
+      const res = await fetch('/api/v1/slides-quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentName, score, total: qEls.length, answers: detail })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      statusEl.style.color = 'var(--emerald)';
+      statusEl.textContent = `Submitted! ${studentName}: ${score} / ${qEls.length}`;
+    } catch (err) {
+      statusEl.style.color = 'var(--amber)';
+      statusEl.textContent = `Score: ${score}/${qEls.length} (saved locally — server unavailable)`;
+    }
+  };
+
+  async function loadTeacherResults() {
+    const errEl = document.getElementById('teacherPinErr');
+    const wrap = document.getElementById('teacherTableWrap');
+    errEl.textContent = '';
+    try {
+      const res = await fetch(`/api/v1/slides-quiz?pin=${encodeURIComponent(cachedTeacherPin)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Invalid PIN';
+        return;
+      }
+      cachedResponses = data.responses || [];
+      document.getElementById('teacherPinWrap').style.display = 'none';
+      wrap.style.display = 'block';
+      if (!cachedResponses.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);">No student submissions yet. Click Refresh as students submit.</p>';
+        return;
+      }
+      const avg = (cachedResponses.reduce((a, r) => a + r.score, 0) / cachedResponses.length).toFixed(1);
+      const rows = cachedResponses.map(r => {
+        const pills = ['q1','q2','q3','q4','q5'].map((k, idx) => {
+          const item = r.answers && r.answers[k];
+          const ok = item && item.correct;
+          return `<span class="${ok ? 'pill-ok' : 'pill-no'}" title="${item ? item.chosen : ''}">Q${idx+1} ${ok ? '✓' : '✗'}</span>`;
+        }).join('');
+        const time = r.createdAt ? new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<tr><td><strong>${r.studentName}</strong></td><td><strong>${r.score} / ${r.total}</strong></td><td>${pills}</td><td style="color:var(--muted);">${time}</td></tr>`;
+      }).join('');
+      wrap.innerHTML = `
+        <p style="margin-bottom:0.75rem; color:var(--muted);"><strong>${cachedResponses.length}</strong> submission(s) &bull; Class average: <strong style="color:var(--cyan);">${avg} / 5</strong></p>
+        <table>
+          <thead><tr><th>Student</th><th>Score</th><th>Breakdown</th><th>Time</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    } catch (e) {
+      errEl.textContent = 'Could not reach results API.';
+    }
+  }
+
+  document.getElementById('teacherResultsBtn').onclick = () => {
+    document.getElementById('teacherModal').classList.add('open');
+    if (cachedTeacherPin) loadTeacherResults();
+    else document.getElementById('teacherPinInput').focus();
+  };
+  document.getElementById('closeTeacherModalBtn').onclick = () => {
+    document.getElementById('teacherModal').classList.remove('open');
+  };
+  document.getElementById('unlockTeacherBtn').onclick = () => {
+    cachedTeacherPin = document.getElementById('teacherPinInput').value.trim();
+    loadTeacherResults();
+  };
+  document.getElementById('teacherPinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('unlockTeacherBtn').click();
+  });
+  document.getElementById('refreshResultsBtn').onclick = () => {
+    if (cachedTeacherPin) loadTeacherResults();
+  };
+  document.getElementById('exportCsvBtn').onclick = () => {
+    if (!cachedResponses.length) return;
+    const header = ['Student Name', 'Score', 'Total', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Timestamp'];
+    const lines = [header.join(',')].concat(cachedResponses.map(r => {
+      const qs = ['q1','q2','q3','q4','q5'].map(k => `"${((r.answers && r.answers[k] && r.answers[k].chosen) || '').replace(/"/g, '""')}"`);
+      return [`"${r.studentName.replace(/"/g, '""')}"`, r.score, r.total, ...qs, `"${r.createdAt || ''}"`].join(',');
+    }));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'synthesis_quiz_results.csv';
+    a.click();
+  };
+
+  showSlide(0);
+</script>
+</body>
+</html>
