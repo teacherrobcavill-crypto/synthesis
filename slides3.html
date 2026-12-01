@@ -14,10 +14,13 @@
       --surface: #131a26;
       --surface-2: #1b2436;
       --border: #2a364f;
-      --text: #e2e8f0;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
       --violet: #a78bfa;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
     }
 
     body.light {
@@ -29,7 +32,34 @@
       --muted: #475569;
       --cyan: #0284c7;
       --violet: #7c3aed;
+      --amber: #d97706;
+      --emerald: #059669;
+      --rose: #e11d48;
     }
+
+    /* Lesson 1 & 2 signature colour-coded wording */
+    .hl-cyan    { color: var(--cyan); font-weight: 700; }
+    .hl-amber   { color: var(--amber); font-weight: 700; }
+    .hl-violet  { color: var(--violet); font-weight: 700; }
+    .hl-emerald { color: var(--emerald); font-weight: 700; }
+    .hl-rose    { color: var(--rose); font-weight: 700; }
+
+    .l-badge {
+      display: inline-block;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      width: fit-content;
+    }
+    .l-badge.violet  { background: rgba(167, 139, 250, 0.16); color: var(--violet); }
+    .l-badge.amber   { background: rgba(251, 191, 36, 0.16);  color: var(--amber); }
+    .l-badge.emerald { background: rgba(52, 211, 153, 0.16);  color: var(--emerald); }
+    .l-badge.rose    { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
 
     body, code, pre, .font-mono {
       font-family: 'Plus Jakarta Sans', sans-serif !important;
@@ -433,7 +463,9 @@
           Complex Waveforms, Wavetable Drawing, Arpeggiators, Macros &amp; Built-In FX
         </h1>
         <p class="text-slate-400 text-sm mt-1.5 max-w-3xl leading-relaxed">
-          Moving from basic synth waves into shifting, custom shapes in <strong class="text-slate-200">Vital</strong>. Learn how wavetables and the pencil editor work, how to add Logic Pro's <strong class="text-slate-200">Arpeggiator</strong>, how to control several knobs at once with <strong class="text-slate-200">Macros</strong>, and why <strong class="text-slate-200">effects order</strong> changes your sound.
+          Moving from basic synth waves into shifting, custom shapes in <span class="hl-cyan">Vital</span>:
+          sculpting <span class="hl-cyan">Wavetables &amp; Pencil Drawing</span>, adding rhythm with Logic Pro's <span class="hl-emerald">MIDI FX Arpeggiator</span>,
+          controlling multiple knobs with <span class="hl-amber">Macros &amp; LFOs</span>, and shaping tone with <span class="hl-violet">Built-In Effects Order</span>.
         </p>
       </div>
 
@@ -470,33 +502,36 @@
         <!-- Left: Classroom Teaching Notes -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 glow-cyan">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-              <h2 class="text-base font-bold text-white tracking-wide uppercase">Module 1 · Complex Waveforms &amp; Wavetables</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <h2 class="text-base font-bold text-white tracking-wide uppercase">Complex Waveforms &amp; Wavetables</h2>
+              </div>
+              <span class="l-badge">1. Oscillators</span>
             </div>
             
             <p class="text-sm text-slate-300 leading-relaxed">
-              In Lesson 2 we used basic synth shapes (<strong class="text-cyan-300">Saw, Square, Triangle, Sine, and White Noise</strong>) and shaped them with a filter (<strong class="text-white">subtractive synthesis</strong>). Every musical sound is made of a main pitch plus extra layers called <strong class="text-white">harmonics</strong>—the more complex the wave shape, the richer and brighter the sound.
+              In Lesson 2 we used basic synth shapes (<span class="hl-cyan">Saw, Square, Triangle, Sine</span>, and <span class="hl-amber">White Noise</span>) and shaped them with a filter (<span class="hl-violet">subtractive synthesis</span>). Every musical sound is made of a main pitch plus extra layers called <span class="hl-emerald">harmonics</span>—the more complex the wave shape, the richer and brighter the sound.
             </p>
 
             <div class="mt-4 space-y-2.5 text-xs">
               <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800/80">
-                <span class="text-cyan-400 font-bold block mb-1">1. What is a Wavetable?</span>
-                Instead of staying stuck on one fixed wave shape, a <strong class="text-slate-200">wavetable</strong> holds a whole stack of different wave shapes inside one oscillator. Moving the <span class="text-slate-200 font-semibold bg-slate-800 px-1.5 py-0.5 rounded">Frame Slider</span> smoothly glides from one shape to the next—like flipping through a flipbook of sounds.
+                <span class="hl-cyan block mb-1">1. What is a Wavetable?</span>
+                Instead of staying stuck on one fixed wave shape, a <span class="hl-cyan">wavetable</span> holds a whole stack of different wave shapes inside one oscillator. Moving the <span class="hl-amber">Frame Slider</span> smoothly glides from one shape to the next—like flipping through a flipbook of sounds.
               </div>
               <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800/80">
-                <span class="text-cyan-400 font-bold block mb-1">2. Vital's Pencil Tool (Drawing Your Own Waves)</span>
-                Clicking the <span class="text-slate-200 font-semibold bg-slate-800 px-1.5 py-0.5 rounded">pencil icon</span> in Vital opens the Wavetable Editor. Here you can draw your own wave shapes by hand, add keyframes along the timeline, or build sounds by stacking harmonics (like <strong class="text-slate-200">additive synthesis</strong> on a Hammond organ).
+                <span class="hl-violet block mb-1">2. Vital's Pencil Tool (Drawing Your Own Waves)</span>
+                Clicking the <span class="hl-violet">pencil icon</span> in Vital opens the Wavetable Editor. Here you can draw your own wave shapes by hand, add keyframes along the timeline, or build sounds by stacking harmonics (like <span class="hl-emerald">additive synthesis</span> on a Hammond organ).
               </div>
               <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800/80">
-                <span class="text-cyan-400 font-bold block mb-1">3. Tuning, Unison &amp; Detune</span>
-                Synth pitch is tuned in <strong class="text-slate-200">octaves</strong> (often labelled in feet like 16', 8', 4'), <strong class="text-slate-200">semitones</strong> (coarse tuning), and <strong class="text-slate-200">cents</strong> (fine tuning). Adding extra <strong class="text-slate-200">Unison voices</strong> and detuning them slightly causes gentle <strong class="text-cyan-300">phase cancellation</strong>, making the sound wider, thicker, and chorus-like.
+                <span class="hl-amber block mb-1">3. Tuning, Unison &amp; Detune</span>
+                Synth pitch is tuned in <span class="hl-cyan">octaves</span> (often labelled in feet like 16', 8', 4'), <span class="hl-amber">semitones</span> (coarse tuning), and <span class="hl-emerald">cents</span> (fine tuning). Adding extra <span class="hl-cyan">Unison voices</span> and detuning them slightly causes gentle <span class="hl-violet">phase cancellation</span>, making the sound wider, thicker, and chorus-like.
               </div>
             </div>
 
             <!-- Key Teaching Tip -->
             <div class="mt-4 p-3 bg-cyan-950/30 border-l-2 border-cyan-400 rounded-r-lg text-xs text-cyan-200">
-              <strong class="font-bold">Sound Design Tip:</strong> A wavetable that never moves sounds just like a normal synth wave. Drag an <strong class="text-white">LFO</strong> or <strong class="text-white">Envelope</strong> onto the wavetable frame slider so the tone constantly shifts as you hold a note.
+              <strong class="font-bold">Sound Design Tip:</strong> A wavetable that never moves sounds just like a normal synth wave. Drag an <span class="hl-amber">LFO</span> or <span class="hl-emerald">Envelope</span> onto the wavetable frame slider so the tone constantly shifts as you hold a note.
             </div>
 
             <!-- Student Preset Download Card -->
@@ -567,13 +602,16 @@
         <!-- Teaching Theory Panel -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 glow-indigo">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
-              <h2 class="text-base font-bold text-white tracking-wide uppercase">Module 2 · Arpeggiators &amp; MIDI FX</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h2 class="text-base font-bold text-white tracking-wide uppercase">Arpeggiators &amp; MIDI FX</h2>
+              </div>
+              <span class="l-badge emerald">2. MIDI FX</span>
             </div>
             
             <p class="text-sm text-slate-300 leading-relaxed">
-              An <strong class="text-white">arpeggiator</strong> takes a chord you hold down and plays the notes one at a time in a repeating rhythmic pattern. <strong class="text-indigo-300">Vital does not have a built-in arpeggiator</strong>, so in Logic Pro we place Logic's Arpeggiator in the <strong class="text-white">MIDI FX slot</strong> above Vital.
+              An <span class="hl-emerald">arpeggiator</span> takes a chord you hold down and plays the notes one at a time in a repeating rhythmic pattern. <span class="hl-cyan">Vital does not have a built-in arpeggiator</span>, so in Logic Pro we place Logic's Arpeggiator in the <span class="hl-emerald">MIDI FX slot</span> above Vital.
             </p>
 
             <!-- Logic Pro Channel Strip Screenshot -->
@@ -679,9 +717,12 @@
         <!-- Macro Theory Panel -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 glow-amber">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              <h2 class="text-base font-bold text-white tracking-wide uppercase">Module 3 · Macros, LFOs &amp; Automation</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <h2 class="text-base font-bold text-white tracking-wide uppercase">Macros, LFOs &amp; Automation</h2>
+              </div>
+              <span class="l-badge amber">3. Expression</span>
             </div>
 
             <div class="flex gap-4 items-start">
@@ -693,21 +734,21 @@
               <!-- Theory Text beside strip -->
               <div class="flex-1 min-w-0">
                 <p class="text-sm text-slate-300 leading-relaxed">
-                  Vital has <strong class="text-amber-300">4 Macro knobs</strong> down the left-hand side. A Macro is a master control knob that lets you turn <strong class="text-white">several synth settings at once</strong>—making live playing and DAW <strong class="text-white">automation</strong> much faster and cleaner.
+                  Vital has <span class="hl-amber">4 Macro knobs</span> down the left-hand side. A Macro is a master control knob that lets you turn <span class="hl-cyan">several synth settings at once</span>—making live playing and DAW <span class="hl-emerald">automation</span> much faster and cleaner.
                 </p>
 
                 <div class="mt-3.5 space-y-2.5 text-xs">
                   <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800">
-                    <strong class="text-amber-400 block mb-1">One Knob, Multiple Targets (Up or Down)</strong>
-                    Turning Macro 1 up can open the low-pass filter (<span class="text-emerald-400 font-semibold">+80%</span>) and add distortion (<span class="text-emerald-400 font-semibold">+100%</span>) while turning reverb <em>down</em> (<span class="text-rose-400 font-semibold">-50%</span>) at the exact same time. The coloured rings under Macro 1 show which targets it is linked to.
+                    <span class="hl-amber block mb-1">One Knob, Multiple Targets (Up or Down)</span>
+                    Turning Macro 1 up can open the <span class="hl-cyan">low-pass filter</span> (<span class="hl-emerald">+80%</span>) and add <span class="hl-rose">distortion</span> (<span class="hl-emerald">+100%</span>) while turning <span class="hl-violet">reverb</span> <em>down</em> (<span class="hl-rose">-50%</span>) at the exact same time. The coloured rings under Macro 1 show which targets it is linked to.
                   </div>
                   <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800">
-                    <strong class="text-amber-400 block mb-1">Quick Recap: What Does an LFO Do?</strong>
-                    An <strong class="text-slate-200">LFO (Low Frequency Oscillator)</strong> cycles slowly (around <span class="text-amber-300 font-semibold">0.5–15 Hz</span>) and makes no sound on its own—it moves other knobs automatically: <strong class="text-slate-200">Pitch &rarr; Vibrato</strong>, <strong class="text-slate-200">Volume &rarr; Tremolo</strong>, <strong class="text-slate-200">Filter Cut-off &rarr; Sweeps</strong>.
+                    <span class="hl-cyan block mb-1">Quick Recap: What Does an LFO Do?</span>
+                    An <span class="hl-cyan">LFO (Low Frequency Oscillator)</span> cycles slowly (around <span class="hl-amber">0.5–15 Hz</span>) and makes no sound on its own—it moves other knobs automatically: <span class="hl-emerald">Pitch &rarr; Vibrato</span>, <span class="hl-amber">Volume &rarr; Tremolo</span>, <span class="hl-violet">Filter Cut-off &rarr; Sweeps</span>.
                   </div>
                   <div class="p-3 bg-slate-950/60 rounded-lg border border-slate-800">
-                    <strong class="text-amber-400 block mb-1">MIDI Controllers &amp; Track Automation</strong>
-                    You can link a Macro to your keyboard's <strong class="text-slate-200">Mod Wheel (MIDI CC 1, values 0–127)</strong> for live expression, or draw a single <strong class="text-slate-200">automation lane</strong> in Logic Pro to build tension before a chorus or drop.
+                    <span class="hl-emerald block mb-1">MIDI Controllers &amp; Track Automation</span>
+                    You can link a Macro to your keyboard's <span class="hl-amber">Mod Wheel (MIDI CC 1, values 0–127)</span> for live expression, or draw a single <span class="hl-emerald">automation lane</span> in Logic Pro to build tension before a chorus or drop.
                   </div>
                 </div>
               </div>
@@ -830,36 +871,39 @@
         <!-- FX Chain Theory -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 glow-violet">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
-              <h2 class="text-base font-bold text-white tracking-wide uppercase">Module 4 · Built-In Effects &amp; Signal Order</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
+                <h2 class="text-base font-bold text-white tracking-wide uppercase">Built-In Effects &amp; Signal Order</h2>
+              </div>
+              <span class="l-badge violet">4. Effects Rack</span>
             </div>
             
             <p class="text-sm text-slate-300 leading-relaxed">
-              Vital's built-in effects run <strong class="text-white underline">in order from top to bottom</strong> (one straight into the next). You can drag any effect up or down in the left-hand column of Vital's <strong class="text-violet-300">EFFECTS</strong> tab to change the order.
+              Vital's built-in effects run <span class="hl-cyan underline">in order from top to bottom</span> (one straight into the next). You can drag any effect up or down in the left-hand column of Vital's <span class="hl-violet">EFFECTS</span> tab to change the order.
             </p>
 
             <div class="mt-4 space-y-2.5 text-xs">
               <div class="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800">
-                <span class="text-violet-400 font-bold">1. Movement Effects (Chorus, Flanger, Phaser):</span>
-                <strong class="text-slate-200">Chorus</strong> doubles and slightly detunes the sound to make it thicker; <strong class="text-slate-200">Flanger</strong> uses a tiny moving delay for a metallic jet-plane sweep; <strong class="text-slate-200">Phaser</strong> shifts part of the signal for a warmer, swirling sweep.
+                <span class="hl-cyan">1. Movement Effects (Chorus, Flanger, Phaser):</span>
+                <span class="hl-emerald">Chorus</span> doubles and slightly detunes the sound to make it thicker; <span class="hl-amber">Flanger</span> uses a tiny moving delay for a metallic jet-plane sweep; <span class="hl-violet">Phaser</span> shifts part of the signal for a warmer, swirling sweep.
               </div>
               <div class="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800">
-                <span class="text-violet-400 font-bold">2. Distortion (e.g. Linear Fold, Soft Clip):</span>
-                Overdrive, clipping, and wave-folding add extra <strong class="text-slate-200">high harmonics</strong> for grit and bite. Use the <strong class="text-slate-200">Mix</strong> knob to blend clean and distorted audio together, and the built-in <strong class="text-slate-200">Post Filter</strong> to tame harshness.
+                <span class="hl-rose">2. Distortion (e.g. Linear Fold, Soft Clip):</span>
+                Overdrive, clipping, and wave-folding add extra <span class="hl-amber">high harmonics</span> for grit and bite. Use the <span class="hl-cyan">Mix</span> knob to blend clean and distorted audio together, and the built-in <span class="hl-violet">Post Filter</span> to tame harshness.
               </div>
               <div class="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800">
-                <span class="text-violet-400 font-bold">3. Delay &amp; Reverb (Space):</span>
-                <strong class="text-slate-200">Delay</strong> adds rhythmic echoes (<strong class="text-slate-200">Tempo</strong> &amp; <strong class="text-slate-200">Feedback</strong>—keep feedback sensible so echoes don't clash). <strong class="text-slate-200">Reverb</strong> adds room or hall space (<strong class="text-slate-200">Size, Time, Low/High Cut</strong>, and <strong class="text-slate-200">Mix</strong>).
+                <span class="hl-violet">3. Delay &amp; Reverb (Space):</span>
+                <span class="hl-emerald">Delay</span> adds rhythmic echoes (<span class="hl-cyan">Tempo</span> &amp; <span class="hl-amber">Feedback</span>—keep feedback sensible so echoes don't clash). <span class="hl-violet">Reverb</span> adds room or hall space (<span class="hl-cyan">Size, Time, Low/High Cut</span>, and <span class="hl-amber">Mix</span>).
               </div>
             </div>
 
             <!-- Signal Order Crucial Concept -->
             <div class="mt-4 p-3 bg-violet-950/30 border-l-2 border-violet-400 rounded-r-lg text-xs text-violet-200">
               <strong class="font-bold">Why Order Matters:</strong><br>
-              • <strong class="text-white">Distortion &rarr; Reverb</strong> gives a gritty synth with clean, smooth reverb tails.<br>
-              • <strong class="text-white">Reverb &rarr; Distortion</strong> distorts the reverb tail itself into a loud, noisy wall of sound.<br>
-              • <strong class="text-white">Delay &rarr; Distortion</strong> (like in the screenshot) distorts each echo repeat before sending it into the Reverb.
+              • <span class="hl-rose">Distortion</span> &rarr; <span class="hl-violet">Reverb</span> gives a gritty synth with clean, smooth reverb tails.<br>
+              • <span class="hl-violet">Reverb</span> &rarr; <span class="hl-rose">Distortion</span> distorts the reverb tail itself into a loud, noisy wall of sound.<br>
+              • <span class="hl-emerald">Delay</span> &rarr; <span class="hl-rose">Distortion</span> (like in the screenshot) distorts each echo repeat before sending it into the <span class="hl-violet">Reverb</span>.
             </div>
           </div>
         </div>
@@ -873,9 +917,9 @@
                   <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                   Vital EFFECTS Tab · Serial FX Chain
                 </h3>
-                <p class="text-xs text-slate-400">Active modules on the left run top-to-bottom — drag any module up or down to change the order</p>
+                <p class="text-xs text-slate-400">Active effects on the left run top-to-bottom — drag any effect up or down to change the order</p>
               </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-violet-950/70 border border-violet-800/70 text-violet-300">Vital FX Rack</span>
+              <span class="l-badge violet">Vital FX Rack</span>
             </div>
 
             <!-- Screenshot -->
@@ -937,7 +981,7 @@
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q1"
                data-feedback-correct="<strong>Correct!</strong> A wavetable holds a stack of wave shapes inside one oscillator—sliding the frame control (or attaching an LFO) glides smoothly from one shape to the next."
-               data-feedback-wrong="<strong>Not quite.</strong> Remember the flipbook idea from Module 1: a wavetable stores lots of wave shapes in one oscillator so you can glide between them over time.">
+               data-feedback-wrong="<strong>Not quite.</strong> Remember the flipbook idea from earlier: a wavetable stores lots of wave shapes in one oscillator so you can glide between them over time.">
             <p class="font-semibold text-slate-200 mb-2.5">
               1. How is a wavetable in Vital different from a basic synth wave like a single Saw or Square wave?
             </p>
@@ -987,7 +1031,7 @@
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q3"
                data-feedback-correct="<strong>Correct!</strong> The Arpeggiator works with MIDI note instructions (Note On/Off and Velocity 0–127), so it must sit in the MIDI FX slot above Vital before Vital turns those notes into audio."
-               data-feedback-wrong="<strong>Not quite.</strong> Look at the Logic channel strip in Module 2: Arp sits in the MIDI FX slot above Vital because Audio FX slots below Vital only process audio sound, not MIDI notes.">
+               data-feedback-wrong="<strong>Not quite.</strong> Look at the Logic channel strip screenshot: Arp sits in the MIDI FX slot above Vital because Audio FX slots below Vital only process audio sound, not MIDI notes.">
             <p class="font-semibold text-slate-200 mb-2.5">
               3. Why does Logic Pro's Arpeggiator go in the MIDI FX slot above Vital instead of an Audio FX slot below it?
             </p>
