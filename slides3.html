@@ -411,7 +411,6 @@
 
     <!-- Top Presentation Actions -->
     <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-      <button class="ql-btn" id="studentNameBtn" type="button" style="display:none;">👤 Set Name</button>
       <button class="ql-btn violet" id="teacherResultsBtn" type="button" title="View Student Quiz Submissions">📊 Teacher Results</button>
       <a href="downloads/Robs-vital-synth-preset.vital" download="Robs vital synth preset.vital" class="ql-btn emerald" title="Download Rob's Vital Synth Preset">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
@@ -919,51 +918,42 @@
               <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               Lesson 3 · Knowledge Check
             </h2>
-            <p class="text-xs text-slate-400 mt-1" id="quizSubtitle">Select an answer and click Submit Answer to record your response.</p>
+            <p class="text-xs text-slate-400 mt-1">Choose 1 answer for each question, enter your full name below, and click <strong class="text-slate-200">Submit Answers</strong> to auto-mark and save your score.</p>
           </div>
 
-          <!-- Student Progress & Score Tracker -->
-          <div class="flex flex-wrap items-center gap-2 text-xs" id="quizTrackerBar">
-            <span class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-semibold">
-              Student: <span id="trackerStudentName" class="text-cyan-400">Not set</span>
-            </span>
-            <span class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-semibold">
-              Answered: <span id="trackerAnswered" class="text-indigo-400">0 / 5</span>
-            </span>
-            <span class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-semibold">
-              Score: <span id="trackerScore" class="text-emerald-400">0 / 5</span>
-            </span>
+          <!-- Inline Name Entry + Submit Bar (matching slides2.html) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="studentNameInput" type="text" placeholder="Enter your full name..." maxlength="80" class="ql-text-input" style="height:38px;width:220px;font-size:13px;" />
+            <button type="button" id="submitQuizBtn" class="ql-btn accent" style="height:38px;">Submit Answers</button>
           </div>
+        </div>
+
+        <div class="mb-4 text-xs font-semibold text-slate-400" id="quizStatus">
+          Select 1 answer per question (0 / 5 selected)
         </div>
 
         <div class="space-y-4" id="quizContainer">
           <!-- Question 1: Wavetables & Pencil Editor -->
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q1"
-               data-prompt="How is a wavetable in Vital different from a basic synth wave like a single Saw or Square wave?"
                data-feedback-correct="<strong>Correct!</strong> A wavetable holds a stack of wave shapes inside one oscillator—sliding the frame control (or attaching an LFO) glides smoothly from one shape to the next."
                data-feedback-wrong="<strong>Not quite.</strong> Remember the flipbook idea from Module 1: a wavetable stores lots of wave shapes in one oscillator so you can glide between them over time.">
             <p class="font-semibold text-slate-200 mb-2.5">
               1. How is a wavetable in Vital different from a basic synth wave like a single Saw or Square wave?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="true">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="true">
                 A) It holds a stack of different wave shapes that you can smoothly glide through over time
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
                 B) It can only play one quiet sine wave with no harmonics
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
                 C) It replaces the need for any MIDI notes in Logic Pro
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
                 D) It automatically adds reverb and delay to every note
               </button>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" class="quiz-submit-btn ql-btn accent" style="height:32px;font-size:12px;">Submit Answer</button>
-              <button type="button" class="quiz-reveal-btn ql-btn violet" style="display:none;height:32px;font-size:12px;">Reveal Answer</button>
-              <span class="quiz-saved-badge hidden text-[11px] font-semibold text-emerald-400">✓ Recorded</span>
             </div>
             <div class="quiz-feedback hidden mt-2 text-[11px] p-2.5 rounded"></div>
           </div>
@@ -971,30 +961,24 @@
           <!-- Question 2: Unison & Detune -->
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q2"
-               data-prompt="Why does adding extra Unison voices and slightly detuning them (in cents) make a synth sound thicker?"
                data-feedback-correct="<strong>Correct!</strong> Adding extra Unison voices and slightly detuning them (in cents) creates gentle phase cancellation, making the synth sound wider, thicker, and chorus-like."
                data-feedback-wrong="<strong>Not quite.</strong> Slight detuning in cents between Unison voices doesn't turn the sound into noise—it creates gentle phase cancellation that thickens and widens the tone.">
             <p class="font-semibold text-slate-200 mb-2.5">
               2. Why does adding extra Unison voices and slightly detuning them (in cents) make a synth sound thicker?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
                 A) It turns the synth into unpitched white noise
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="true">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="true">
                 B) The tiny pitch differences cause gentle phase cancellation, creating a wider, chorus-like sound
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
                 C) It removes all high frequencies from the sound
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
                 D) It makes the notes play an octave slower
               </button>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" class="quiz-submit-btn ql-btn accent" style="height:32px;font-size:12px;">Submit Answer</button>
-              <button type="button" class="quiz-reveal-btn ql-btn violet" style="display:none;height:32px;font-size:12px;">Reveal Answer</button>
-              <span class="quiz-saved-badge hidden text-[11px] font-semibold text-emerald-400">✓ Recorded</span>
             </div>
             <div class="quiz-feedback hidden mt-2 text-[11px] p-2.5 rounded"></div>
           </div>
@@ -1002,30 +986,24 @@
           <!-- Question 3: Logic Pro Arpeggiator & MIDI FX -->
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q3"
-               data-prompt="Why does Logic Pro's Arpeggiator go in the MIDI FX slot above Vital instead of an Audio FX slot below it?"
                data-feedback-correct="<strong>Correct!</strong> The Arpeggiator works with MIDI note instructions (Note On/Off and Velocity 0–127), so it must sit in the MIDI FX slot above Vital before Vital turns those notes into audio."
                data-feedback-wrong="<strong>Not quite.</strong> Look at the Logic channel strip in Module 2: Arp sits in the MIDI FX slot above Vital because Audio FX slots below Vital only process audio sound, not MIDI notes.">
             <p class="font-semibold text-slate-200 mb-2.5">
               3. Why does Logic Pro's Arpeggiator go in the MIDI FX slot above Vital instead of an Audio FX slot below it?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
                 A) Audio FX slots are only for recording vocals
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
                 B) Putting it below Vital bends the pitch up by two octaves
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="true">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="true">
                 C) It works with MIDI note instructions (Note On/Off &amp; Velocity), not audio sound
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
                 D) Vital's LFO automatically switches Audio FX off
               </button>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" class="quiz-submit-btn ql-btn accent" style="height:32px;font-size:12px;">Submit Answer</button>
-              <button type="button" class="quiz-reveal-btn ql-btn violet" style="display:none;height:32px;font-size:12px;">Reveal Answer</button>
-              <span class="quiz-saved-badge hidden text-[11px] font-semibold text-emerald-400">✓ Recorded</span>
             </div>
             <div class="quiz-feedback hidden mt-2 text-[11px] p-2.5 rounded"></div>
           </div>
@@ -1033,30 +1011,24 @@
           <!-- Question 4: Vital Macros -->
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q4"
-               data-prompt="What is the main benefit of linking several Vital controls to a single Macro knob?"
                data-feedback-correct="<strong>Correct!</strong> A single Macro knob can move several synth controls at the same time (even turning some up and others down), making live performance and Logic automation much faster."
                data-feedback-wrong="<strong>Not quite.</strong> Macros are master controls in Vital that let you link multiple knobs together—like opening the filter and adding distortion while turning reverb down—all from one dial.">
             <p class="font-semibold text-slate-200 mb-2.5">
               4. What is the main benefit of linking several Vital controls to a single Macro knob?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="true">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="true">
                 A) You can move multiple synth settings at once (up or down) using one knob or one automation lane
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
                 B) It automatically plays chords like an arpeggiator
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="false">
                 C) It turns off all built-in effects to save CPU
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
                 D) It locks every knob so nothing can change during a song
               </button>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" class="quiz-submit-btn ql-btn accent" style="height:32px;font-size:12px;">Submit Answer</button>
-              <button type="button" class="quiz-reveal-btn ql-btn violet" style="display:none;height:32px;font-size:12px;">Reveal Answer</button>
-              <span class="quiz-saved-badge hidden text-[11px] font-semibold text-emerald-400">✓ Recorded</span>
             </div>
             <div class="quiz-feedback hidden mt-2 text-[11px] p-2.5 rounded"></div>
           </div>
@@ -1064,43 +1036,27 @@
           <!-- Question 5: Built-in FX Signal Order -->
           <div class="quiz-card p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs"
                data-qid="q5"
-               data-prompt="In Vital's EFFECTS tab, effects run from top to bottom. What happens if you drag Distortion AFTER Reverb?"
                data-feedback-correct="<strong>Correct!</strong> Vital's effects run top-to-bottom. Putting Distortion after Reverb distorts the reverb tail itself, creating a heavy, noisy wall of sound instead of clean room space."
                data-feedback-wrong="<strong>Not quite.</strong> Remember that Vital's EFFECTS tab runs top-to-bottom: if Reverb feeds into Distortion, the reverb tails get distorted too.">
             <p class="font-semibold text-slate-200 mb-2.5">
               5. In Vital's EFFECTS tab, effects run from top to bottom. What happens if you drag Distortion AFTER Reverb?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="0" data-correct="false">
                 A) The reverb disappears completely
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="1" data-correct="false">
                 B) The delay stops syncing to the project tempo
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="true">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="2" data-correct="true">
                 C) The reverb tails get distorted and gritty, creating a loud wall of sound
               </button>
-              <button class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
+              <button type="button" class="quiz-btn p-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-left text-slate-300" data-opt="3" data-correct="false">
                 D) Both effects automatically swap back to their default order
               </button>
             </div>
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" class="quiz-submit-btn ql-btn accent" style="height:32px;font-size:12px;">Submit Answer</button>
-              <button type="button" class="quiz-reveal-btn ql-btn violet" style="display:none;height:32px;font-size:12px;">Reveal Answer</button>
-              <span class="quiz-saved-badge hidden text-[11px] font-semibold text-emerald-400">✓ Recorded</span>
-            </div>
             <div class="quiz-feedback hidden mt-2 text-[11px] p-2.5 rounded"></div>
           </div>
-        </div>
-
-        <!-- Final Submit All Bar (sends full score to /api/v1/slides-quiz as lesson3) -->
-        <div class="mt-5 pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs text-slate-400" id="quizSubmitStatus">
-            Answer all 5 questions above, then click <strong class="text-slate-200">Submit All Answers</strong> to send your score to your teacher.
-          </div>
-          <button type="button" id="submitAllQuizBtn" class="ql-btn accent shrink-0 justify-center">
-            Submit All Answers →
-          </button>
         </div>
       </div>
     </div>
@@ -1112,20 +1068,6 @@
     <div class="ql-dots" id="dotsContainer"></div>
     <button class="ql-btn accent" id="nextBtn" type="button">Next →</button>
   </footer>
-
-  <!-- Student Name Modal -->
-  <div class="ql-modal-backdrop" id="nameModal">
-    <div class="ql-modal-card">
-      <div class="text-xs font-extrabold uppercase tracking-widest text-cyan-400">Join Lesson</div>
-      <h2 class="text-xl font-extrabold text-white">Enter your name</h2>
-      <p class="text-sm text-slate-400 leading-relaxed">Your name is used to track your answers in the Knowledge Check.</p>
-      <input class="ql-text-input" id="studentNameInput" type="text" placeholder="e.g. Alex Smith" maxlength="60" />
-      <div class="flex items-center gap-2 pt-1">
-        <button class="ql-btn accent flex-1 justify-center" id="saveNameBtn" type="button" style="height:42px;">Start Lesson →</button>
-        <button class="ql-btn" id="skipNameBtn" type="button" style="height:42px;">Skip</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Teacher Results Modal (/api/v1/slides-quiz) -->
   <div class="ql-modal-backdrop" id="teacherModal">
@@ -1324,27 +1266,14 @@
       updateMacroEngine(25);
 
       /* -------------------------------------------------------------
-       * 3. STUDENT NAME ENTRY, ANSWER TRACKING & /api/v1/slides-quiz
+       * 3. AUTO-MARKING KNOWLEDGE CHECK & /api/v1/slides-quiz TRACKING
        * ------------------------------------------------------------- */
-      const urlParams = new URLSearchParams(window.location.search);
-      const isBoardMode = urlParams.get('mode') === 'board';
-
-      const studentNameBtn = document.getElementById('studentNameBtn');
       const teacherResultsBtn = document.getElementById('teacherResultsBtn');
-      const nameModal = document.getElementById('nameModal');
       const studentNameInput = document.getElementById('studentNameInput');
-      const saveNameBtn = document.getElementById('saveNameBtn');
-      const skipNameBtn = document.getElementById('skipNameBtn');
-      const trackerStudentName = document.getElementById('trackerStudentName');
-      const trackerAnswered = document.getElementById('trackerAnswered');
-      const trackerScore = document.getElementById('trackerScore');
-      const quizSubtitle = document.getElementById('quizSubtitle');
-      const submitAllQuizBtn = document.getElementById('submitAllQuizBtn');
-      const quizSubmitStatus = document.getElementById('quizSubmitStatus');
+      const submitQuizBtn = document.getElementById('submitQuizBtn');
+      const quizStatus = document.getElementById('quizStatus');
 
-      let studentName = localStorage.getItem('ta_student_name') || '';
-      const selectedOptions = {};
-      const submittedAnswers = {};
+      const chosenAnswers = {};
 
       function escHtml(str) {
         return String(str || '').replace(/[&<>"']/g, c => ({
@@ -1352,194 +1281,109 @@
         }[c]));
       }
 
-      function updateNameUI() {
-        if (studentNameBtn) {
-          studentNameBtn.textContent = studentName ? `👤 ${studentName}` : '👤 Set Name';
-        }
-        if (trackerStudentName) {
-          trackerStudentName.textContent = studentName || 'Not set';
-        }
-      }
-
-      function updateScoreUI() {
-        const cards = document.querySelectorAll('.quiz-card');
-        const total = cards.length;
-        let answered = 0;
-        let correct = 0;
-        Object.values(submittedAnswers).forEach(entry => {
-          answered += 1;
-          if (entry.correct) correct += 1;
-        });
-        if (trackerAnswered) trackerAnswered.textContent = `${answered} / ${total}`;
-        if (trackerScore) trackerScore.textContent = `${correct} / ${total}`;
-      }
-
-      if (isBoardMode) {
-        if (quizSubtitle) quizSubtitle.textContent = 'Board View: click Reveal Answer on any question when ready.';
-        document.querySelectorAll('.quiz-submit-btn').forEach(b => { b.style.display = 'none'; });
-        document.querySelectorAll('.quiz-reveal-btn').forEach(b => { b.style.display = 'inline-flex'; });
-        if (submitAllQuizBtn) submitAllQuizBtn.style.display = 'none';
-      } else {
-        studentNameBtn.style.display = 'inline-flex';
-        updateNameUI();
-        if (!studentName) nameModal.classList.add('open');
-      }
-
-      studentNameBtn.addEventListener('click', () => {
-        studentNameInput.value = studentName;
-        nameModal.classList.add('open');
-        setTimeout(() => studentNameInput.focus(), 50);
-      });
-
-      function commitStudentName() {
-        const val = studentNameInput.value.trim();
-        if (!val) return;
-        studentName = val;
-        localStorage.setItem('ta_student_name', studentName);
-        updateNameUI();
-        nameModal.classList.remove('open');
-      }
-
-      saveNameBtn.addEventListener('click', commitStudentName);
-      studentNameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') commitStudentName();
-      });
-      skipNameBtn.addEventListener('click', () => {
-        nameModal.classList.remove('open');
-      });
-
-      function gradeCard(card) {
-        const qid = card.getAttribute('data-qid');
-        const buttons = Array.from(card.querySelectorAll('.quiz-btn'));
-        const savedBadge = card.querySelector('.quiz-saved-badge');
-        const feedback = card.querySelector('.quiz-feedback');
-        const selectedIdx = selectedOptions[qid];
-        if (typeof selectedIdx !== 'number') return null;
-
-        const chosenBtn = buttons[selectedIdx];
-        const correctBtn = buttons.find(b => b.getAttribute('data-correct') === 'true');
-        const isCorrect = chosenBtn.getAttribute('data-correct') === 'true';
-        const chosenText = chosenBtn.textContent.trim();
-        const expectedText = correctBtn ? correctBtn.textContent.trim() : '';
-
-        buttons.forEach(b => {
-          b.classList.remove('bg-emerald-950', 'border-emerald-500', 'text-emerald-200', 'bg-rose-950', 'border-rose-500', 'text-rose-200');
-        });
-        feedback.classList.remove('hidden', 'bg-amber-950/60', 'border-amber-800', 'text-amber-300', 'bg-emerald-950/70', 'border-emerald-800', 'text-emerald-300', 'bg-rose-950/70', 'border-rose-800', 'text-rose-300');
-
-        if (isCorrect) {
-          chosenBtn.classList.add('bg-emerald-950', 'border-emerald-500', 'text-emerald-200');
-          feedback.classList.add('bg-emerald-950/70', 'border', 'border-emerald-800', 'text-emerald-300');
-          feedback.innerHTML = card.getAttribute('data-feedback-correct') || '<strong>Correct!</strong>';
-        } else {
-          chosenBtn.classList.add('bg-rose-950', 'border-rose-500', 'text-rose-200');
-          feedback.classList.add('bg-rose-950/70', 'border', 'border-rose-800', 'text-rose-300');
-          feedback.innerHTML = card.getAttribute('data-feedback-wrong') || '<strong>Not quite.</strong>';
-        }
-
-        const record = { chosen: chosenText, expected: expectedText, correct: isCorrect };
-        submittedAnswers[qid] = record;
-        if (savedBadge) savedBadge.classList.remove('hidden');
-        updateScoreUI();
-        return record;
+      function updateSelectionCount() {
+        const total = document.querySelectorAll('.quiz-card').length;
+        const count = Object.keys(chosenAnswers).length;
+        quizStatus.style.color = '';
+        quizStatus.className = 'mb-4 text-xs font-semibold text-slate-400';
+        quizStatus.textContent = `Select 1 answer per question (${count} / ${total} selected)`;
       }
 
       document.querySelectorAll('.quiz-card').forEach(card => {
         const qid = card.getAttribute('data-qid');
         const buttons = Array.from(card.querySelectorAll('.quiz-btn'));
-        const submitBtn = card.querySelector('.quiz-submit-btn');
-        const revealBtn = card.querySelector('.quiz-reveal-btn');
-        const feedback = card.querySelector('.quiz-feedback');
 
         buttons.forEach(btn => {
           btn.addEventListener('click', () => {
-            if (isBoardMode) return;
             buttons.forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
-            selectedOptions[qid] = Number(btn.getAttribute('data-opt'));
+            chosenAnswers[qid] = Number(btn.getAttribute('data-opt'));
+            updateSelectionCount();
           });
-        });
-
-        submitBtn.addEventListener('click', () => {
-          const selectedIdx = selectedOptions[qid];
-          if (typeof selectedIdx !== 'number') {
-            feedback.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-800', 'text-emerald-300');
-            feedback.classList.add('bg-amber-950/60', 'border', 'border-amber-800', 'text-amber-300');
-            feedback.innerHTML = 'Please choose an option first before checking.';
-            return;
-          }
-          if (!studentName) {
-            studentNameInput.value = '';
-            nameModal.classList.add('open');
-            setTimeout(() => studentNameInput.focus(), 50);
-            return;
-          }
-          gradeCard(card);
-        });
-
-        revealBtn.addEventListener('click', () => {
-          buttons.forEach(b => {
-            if (b.getAttribute('data-correct') === 'true') {
-              b.classList.add('bg-emerald-950', 'border-emerald-500', 'text-emerald-200');
-            }
-          });
-          feedback.classList.remove('hidden', 'bg-rose-950/70', 'border-rose-800', 'text-rose-300');
-          feedback.classList.add('bg-emerald-950/70', 'border', 'border-emerald-800', 'text-emerald-300');
-          feedback.innerHTML = card.getAttribute('data-feedback-correct') || '<strong>Answer revealed.</strong>';
         });
       });
 
-      if (submitAllQuizBtn) {
-        submitAllQuizBtn.addEventListener('click', async () => {
-          if (!studentName) {
-            studentNameInput.value = '';
-            nameModal.classList.add('open');
-            setTimeout(() => studentNameInput.focus(), 50);
-            return;
-          }
+      submitQuizBtn.addEventListener('click', async () => {
+        const studentName = studentNameInput.value.trim();
+        if (!studentName) {
+          quizStatus.className = 'mb-4 text-xs font-semibold text-rose-400';
+          quizStatus.textContent = 'Please enter your full name first.';
+          studentNameInput.focus();
+          return;
+        }
 
-          const cards = Array.from(document.querySelectorAll('.quiz-card'));
-          const unanswered = cards.filter(c => typeof selectedOptions[c.getAttribute('data-qid')] !== 'number');
-          if (unanswered.length) {
-            quizSubmitStatus.innerHTML = `<span class="text-rose-400 font-semibold">Please select an answer for all ${cards.length} questions first.</span>`;
-            return;
-          }
+        const cards = Array.from(document.querySelectorAll('.quiz-card'));
+        const unanswered = cards.filter(c => typeof chosenAnswers[c.getAttribute('data-qid')] !== 'number');
+        if (unanswered.length) {
+          quizStatus.className = 'mb-4 text-xs font-semibold text-rose-400';
+          quizStatus.textContent = `Please answer all ${cards.length} questions before submitting.`;
+          return;
+        }
 
-          let score = 0;
-          const detail = {};
-          cards.forEach(card => {
-            const qid = card.getAttribute('data-qid');
-            const rec = gradeCard(card);
-            if (rec) {
-              detail[qid] = rec;
-              if (rec.correct) score += 1;
+        let score = 0;
+        const detail = {};
+
+        cards.forEach(card => {
+          const qid = card.getAttribute('data-qid');
+          const buttons = Array.from(card.querySelectorAll('.quiz-btn'));
+          const feedback = card.querySelector('.quiz-feedback');
+          const selectedIdx = chosenAnswers[qid];
+          const chosenBtn = buttons[selectedIdx];
+          const correctBtn = buttons.find(b => b.getAttribute('data-correct') === 'true');
+          const isCorrect = chosenBtn.getAttribute('data-correct') === 'true';
+
+          if (isCorrect) score += 1;
+          detail[qid] = {
+            chosen: chosenBtn.textContent.trim(),
+            expected: correctBtn ? correctBtn.textContent.trim() : '',
+            correct: isCorrect
+          };
+
+          buttons.forEach(b => {
+            b.classList.remove('selected', 'bg-emerald-950', 'border-emerald-500', 'text-emerald-200', 'bg-rose-950', 'border-rose-500', 'text-rose-200');
+            if (b.getAttribute('data-correct') === 'true') {
+              b.classList.add('bg-emerald-950', 'border-emerald-500', 'text-emerald-200');
+            } else if (b === chosenBtn && !isCorrect) {
+              b.classList.add('bg-rose-950', 'border-rose-500', 'text-rose-200');
             }
           });
 
-          quizSubmitStatus.innerHTML = `<span class="text-amber-400 font-semibold">Score: ${score} / ${cards.length} — Saving...</span>`;
-          submitAllQuizBtn.disabled = true;
-
-          try {
-            const res = await fetch('/api/v1/slides-quiz', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                lesson: 'lesson3',
-                studentName,
-                score,
-                total: cards.length,
-                answers: detail
-              })
-            });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            quizSubmitStatus.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Submitted! ${escHtml(studentName)}: ${score} / ${cards.length}</span>`;
-          } catch (_) {
-            quizSubmitStatus.innerHTML = `<span class="text-amber-400 font-semibold">Score: ${score} / ${cards.length} (saved locally — server unavailable)</span>`;
-          } finally {
-            submitAllQuizBtn.disabled = false;
+          feedback.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-800', 'text-emerald-300', 'bg-rose-950/70', 'border-rose-800', 'text-rose-300');
+          if (isCorrect) {
+            feedback.classList.add('bg-emerald-950/70', 'border', 'border-emerald-800', 'text-emerald-300');
+            feedback.innerHTML = card.getAttribute('data-feedback-correct') || '<strong>Correct!</strong>';
+          } else {
+            feedback.classList.add('bg-rose-950/70', 'border', 'border-rose-800', 'text-rose-300');
+            feedback.innerHTML = card.getAttribute('data-feedback-wrong') || '<strong>Not quite.</strong>';
           }
         });
-      }
+
+        quizStatus.className = 'mb-4 text-xs font-semibold text-amber-400';
+        quizStatus.textContent = `Score: ${score} / ${cards.length} — Saving...`;
+        submitQuizBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/v1/slides-quiz', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lesson: 'lesson3',
+              studentName,
+              score,
+              total: cards.length,
+              answers: detail
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          quizStatus.className = 'mb-4 text-xs font-semibold text-emerald-400';
+          quizStatus.textContent = `✓ Submitted! ${studentName}: ${score} / ${cards.length}`;
+        } catch (_) {
+          quizStatus.className = 'mb-4 text-xs font-semibold text-amber-400';
+          quizStatus.textContent = `Score: ${score} / ${cards.length} (server unavailable — please try again)`;
+        } finally {
+          submitQuizBtn.disabled = false;
+        }
+      });
 
       // Teacher Results Modal (/api/v1/slides-quiz)
       let cachedTeacherPin = '';
@@ -1612,8 +1456,6 @@
         a.download = 'synthesis_lesson3_quiz_results.csv';
         a.click();
       });
-
-      updateScoreUI();
 
       /* -------------------------------------------------------------
        * 6. FULLSCREEN PRESENTATION MODE
