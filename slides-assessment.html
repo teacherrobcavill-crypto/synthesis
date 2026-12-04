@@ -703,6 +703,11 @@
             <label for="studentNameInput">Student Full Name (Required)</label>
             <input type="text" id="studentNameInput" class="text-input" placeholder="Enter your full name..." maxlength="80" autocomplete="name" />
           </div>
+          <div class="field-wrap">
+            <label for="vitalPresetInput">Attach Vital Synth Preset (.vital &bull; Optional)</label>
+            <input type="file" id="vitalPresetInput" accept=".vital,application/json" class="text-input" style="padding:8px 12px; font-size:0.86rem; cursor:pointer;" />
+            <div id="presetFileStatus" style="font-size:0.78rem; color:var(--muted); min-height:16px;"></div>
+          </div>
           <button class="btn primary" id="startBtn" type="button" style="height:44px; padding:0 22px; font-size:0.95rem;">
             Start Assessment (18 Questions) &rarr;
           </button>
@@ -1104,6 +1109,8 @@
      * STATE
      * ===================================================================== */
     let studentName = '';
+    let attachedPresetName = null;
+    let attachedPresetData = null;
     let currentQ = 0;
     const responses = {}; // q.id -> value
     let matchPickLeft = null;
@@ -1497,6 +1504,9 @@
         score: totalScore,
         total: QUESTIONS.length,
         answers: answersDetail,
+        presetName: attachedPresetName,
+        presetData: attachedPresetData,
+        hasPreset: Boolean(attachedPresetData),
         createdAt
       };
 
@@ -1563,7 +1573,9 @@
             studentName,
             score: totalScore,
             total: QUESTIONS.length,
-            answers: answersDetail
+            answers: answersDetail,
+            presetName: attachedPresetName,
+            presetData: attachedPresetData
           })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1651,16 +1663,21 @@
           return `<span class="${ok ? 'pill-ok' : 'pill-no'}" title="${escHtml(it ? it.chosen : '')}">Q${i + 1}</span>`;
         }).join('');
 
+        const presetCell = r.hasPreset
+          ? `<button type="button" class="btn emerald" style="height:28px; font-size:0.75rem; padding:0 10px; white-space:nowrap;" data-dl-preset="${rIdx}">&#8681; ${escHtml(r.presetName || 'preset.vital')}</button>`
+          : `<span style="color:var(--muted); font-size:0.8rem;">—</span>`;
+
         return `
           <tr>
             <td><strong>${escHtml(r.studentName)}</strong><div style="font-size:0.75rem; color:var(--muted);">${time}</div></td>
             <td><strong style="color:var(--cyan);">${r.score} / ${r.total}</strong> <span style="color:var(--muted);">(${pct}%)</span></td>
             <td style="white-space:nowrap; font-size:0.8rem;">L1: ${lScore(1)} &bull; L2: ${lScore(2)} &bull; L3: ${lScore(3)}</td>
+            <td>${presetCell}</td>
             <td>${pills}</td>
             <td><button type="button" class="btn" style="height:28px; font-size:0.76rem; padding:0 10px;" data-inspect="${rIdx}">Inspect</button></td>
           </tr>
           <tr class="inspect-row" id="inspectRow-${rIdx}" style="display:none;">
-            <td colspan="5">
+            <td colspan="6">
               <div class="inspect-grid">
                 ${QUESTIONS.map((q, i) => {
                   const it = r.answers && r.answers[q.id];
@@ -1696,11 +1713,31 @@
         </div>
         <table class="results-table">
           <thead>
-            <tr><th>Student</th><th>Score</th><th>By Lesson</th><th>Questions (Hover for Answer)</th><th></th></tr>
+            <tr><th>Student</th><th>Score</th><th>By Lesson</th><th>Vital Preset</th><th>Questions (Hover for Answer)</th><th></th></tr>
           </thead>
           <tbody>${tableRows}</tbody>
         </table>
       `;
+
+      teacherContent.querySelectorAll('[data-dl-preset]').forEach(btn => {
+        btn.onclick = () => {
+          const row = cachedTeacherRows[Number(btn.dataset.dlPreset)];
+          if (!row) return;
+          const filename = row.presetName || `${(row.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_')}.vital`;
+          if (serverOk && row.id) {
+            const a = document.createElement('a');
+            a.href = `/api/v1/slides-quiz?pin=${encodeURIComponent(cachedTeacherPin)}&downloadPreset=${encodeURIComponent(row.id)}`;
+            a.download = filename;
+            a.click();
+          } else if (row.presetData) {
+            const blob = new Blob([row.presetData], { type: 'application/octet-stream' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+          }
+        };
+      });
 
       teacherContent.querySelectorAll('[data-inspect]').forEach(btn => {
         btn.onclick = () => {
@@ -1715,6 +1752,33 @@
     /* =====================================================================
      * EVENT LISTENERS
      * ===================================================================== */
+    document.getElementById('vitalPresetInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById('presetFileStatus');
+      if (!file) {
+        attachedPresetName = null;
+        attachedPresetData = null;
+        statusEl.textContent = '';
+        return;
+      }
+      if (file.size > 2000000) {
+        statusEl.style.color = 'var(--rose)';
+        statusEl.textContent = 'File too large (max 2 MB).';
+        e.target.value = '';
+        attachedPresetName = null;
+        attachedPresetData = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedPresetName = file.name;
+        attachedPresetData = String(reader.result || '');
+        statusEl.style.color = 'var(--emerald)';
+        statusEl.textContent = `✓ Attached: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById('startBtn').onclick = () => {
       const nameVal = document.getElementById('studentNameInput').value.trim();
       const err = document.getElementById('startErr');

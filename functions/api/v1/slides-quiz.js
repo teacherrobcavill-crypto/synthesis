@@ -24,11 +24,17 @@ async function ensureTable(db) {
     )
   `).run();
 
-  // Safely migrate existing tables created before the lesson column was added.
+  // Safely migrate existing tables created before the lesson / preset columns were added.
   const { results: cols } = await db.prepare(`PRAGMA table_info(slides_quiz_responses)`).all();
-  const hasLesson = (cols || []).some((c) => c.name === 'lesson');
-  if (!hasLesson) {
+  const colNames = new Set((cols || []).map((c) => c.name));
+  if (!colNames.has('lesson')) {
     await db.prepare(`ALTER TABLE slides_quiz_responses ADD COLUMN lesson TEXT NOT NULL DEFAULT 'lesson1'`).run();
+  }
+  if (!colNames.has('preset_name')) {
+    await db.prepare(`ALTER TABLE slides_quiz_responses ADD COLUMN preset_name TEXT`).run();
+  }
+  if (!colNames.has('preset_data')) {
+    await db.prepare(`ALTER TABLE slides_quiz_responses ADD COLUMN preset_data TEXT`).run();
   }
 }
 
@@ -40,20 +46,48 @@ export async function onRequestGet(context) {
     return jsonResponse({ error: 'Valid Teacher PIN required' }, 403);
   }
 
+  const downloadId = (url.searchParams.get('downloadPreset') || '').trim();
+  if (downloadId) {
+    try {
+      await ensureTable(env.DB);
+      const row = await env.DB.prepare(
+        `SELECT preset_name, preset_data FROM slides_quiz_responses WHERE id = ?`
+      ).bind(downloadId).first();
+      if (!row || !row.preset_data) {
+        return jsonResponse({ error: 'Preset not found' }, 404);
+      }
+      const safeName = (row.preset_name || 'preset.vital').replace(/[^a-zA-Z0-9._-]/g, '_');
+      return new Response(row.preset_data, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Cache-Control': 'no-store'
+        }
+      });
+    } catch (err) {
+      return jsonResponse({ error: 'Failed to download preset' }, 500);
+    }
+  }
+
   const lessonFilter = (url.searchParams.get('lesson') || '').trim();
 
   try {
     await ensureTable(env.DB);
     const stmt = lessonFilter && lessonFilter !== 'all'
       ? env.DB.prepare(
-          `SELECT id, lesson, student_name, score, total, answers_json, created_at
+          `SELECT id, lesson, student_name, score, total, answers_json, preset_name,
+                  CASE WHEN preset_data IS NOT NULL AND preset_data != '' THEN 1 ELSE 0 END AS has_preset,
+                  created_at
            FROM slides_quiz_responses
            WHERE lesson = ?
            ORDER BY created_at DESC
            LIMIT 200`
         ).bind(lessonFilter)
       : env.DB.prepare(
-          `SELECT id, lesson, student_name, score, total, answers_json, created_at
+          `SELECT id, lesson, student_name, score, total, answers_json, preset_name,
+                  CASE WHEN preset_data IS NOT NULL AND preset_data != '' THEN 1 ELSE 0 END AS has_preset,
+                  created_at
            FROM slides_quiz_responses
            ORDER BY created_at DESC
            LIMIT 200`
@@ -70,6 +104,8 @@ export async function onRequestGet(context) {
         score: row.score,
         total: row.total,
         answers,
+        presetName: row.preset_name || null,
+        hasPreset: Boolean(row.has_preset),
         createdAt: row.created_at
       };
     });
@@ -100,16 +136,22 @@ export async function onRequestPost(context) {
   const score = Number.isFinite(Number(body?.score)) ? Number(body.score) : 0;
   const total = Number.isFinite(Number(body?.total)) ? Number(body.total) : 5;
   const answers = body?.answers && typeof body.answers === 'object' ? body.answers : {};
+  const presetName = typeof body?.presetName === 'string' && body.presetName.trim()
+    ? body.presetName.trim().slice(0, 120)
+    : null;
+  const presetData = typeof body?.presetData === 'string' && body.presetData.length > 0
+    ? body.presetData.slice(0, 2000000)
+    : null;
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
 
   try {
     await ensureTable(env.DB);
     await env.DB.prepare(
-      `INSERT INTO slides_quiz_responses (id, lesson, student_name, score, total, answers_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO slides_quiz_responses (id, lesson, student_name, score, total, answers_json, preset_name, preset_data, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(id, lesson, studentName, score, total, JSON.stringify(answers), createdAt)
+      .bind(id, lesson, studentName, score, total, JSON.stringify(answers), presetName, presetData, createdAt)
       .run();
 
     return jsonResponse({ ok: true, id, lesson, createdAt }, 201);
