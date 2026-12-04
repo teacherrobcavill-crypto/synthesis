@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year 1 Synthesis — End of Topic Assessment | RJC Audio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2436;
+      --border: #2a364f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0284c7;
+      --violet: #7c3aed;
+      --amber: #d97706;
+      --emerald: #059669;
+      --rose: #e11d48;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 4px;
+      background: var(--surface-2);
+      width: 100%;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 60;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      height: 60px;
+      margin-top: 4px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 4px;
+      z-index: 50;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #0b0f17;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary { background: var(--cyan); border-color: var(--cyan); color: #07101d; }
+    .btn.emerald { background: var(--emerald); border-color: var(--emerald); color: #052e1e; }
+    .btn.violet-soft { background: rgba(167, 139, 250, 0.15); border-color: var(--violet); color: var(--violet); }
+    .btn.rose-soft { background: rgba(251, 113, 133, 0.14); border-color: var(--rose); color: var(--rose); }
+    body.light .btn.primary, body.light .btn.emerald { color: #ffffff; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      width: fit-content;
+    }
+    .badge.violet { background: rgba(167, 139, 250, 0.15); color: var(--violet); }
+    .badge.amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+    .badge.emerald { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
+    .badge.rose { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
+
+    /* Main Container */
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 90px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+    }
+
+    .eyebrow {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+      max-width: 66ch;
+    }
+
+    /* Start Screen */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .info-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .info-tile h3 { font-size: 0.98rem; font-weight: 700; }
+    .info-tile p { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+
+    .start-form {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .field-wrap {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-wrap label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .text-input {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+    }
+    .text-input:focus { border-color: var(--cyan); }
+    .error-msg {
+      color: var(--rose);
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    /* Quiz Question Card */
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .q-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-counter { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .q-prompt {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+    .q-hint {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: -10px;
+      margin-bottom: 18px;
+    }
+
+    /* MCQ / TF / Multi Options */
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .options-list.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover { border-color: var(--cyan); }
+    .opt-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .opt-marker {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-marker {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #07101d;
+    }
+    body.light .opt-btn.selected .opt-marker { color: #ffffff; }
+
+    /* Fill-in-the-Blank Dropdowns */
+    .fill-sentence {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 1.05rem;
+      line-height: 2.1;
+      color: var(--text);
+    }
+    .fill-select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--cyan);
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      padding: 5px 10px;
+      margin: 0 4px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Click-to-Order */
+    .order-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .order-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+    }
+    .order-arrow { color: var(--muted); font-weight: 800; font-size: 1.1rem; }
+    .order-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .order-chip {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .order-chip:hover { border-color: var(--cyan); }
+    .order-chip.placed {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    /* Click-to-Match */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+    }
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .match-col-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .match-item {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .match-item:hover { border-color: var(--cyan); }
+    .match-item.active-pick {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+    }
+    .pair-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .pair-0 { background: rgba(56, 189, 248, 0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+    .pair-1 { background: rgba(167, 139, 250, 0.2); color: var(--violet); border: 1px solid var(--violet); }
+    .pair-2 { background: rgba(52, 211, 153, 0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+    .pair-3 { background: rgba(251, 191, 36, 0.2); color: var(--amber); border: 1px solid var(--amber); }
+
+    /* Bottom Navigation Bar */
+    .quiz-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      z-index: 45;
+      display: none;
+    }
+    .quiz-footer.active { display: block; }
+    .quiz-footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+    }
+    .q-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .q-dot.answered {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+    }
+    .q-dot.current {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #07101d;
+    }
+    body.light .q-dot.current { color: #ffffff; }
+
+    /* Results & Theory Review */
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .score-big {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .save-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .review-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .review-card.is-correct { border-color: rgba(52, 211, 153, 0.55); }
+    .review-card.is-wrong { border-color: rgba(251, 113, 133, 0.55); }
+    .review-ans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .review-ans-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .review-ans-box strong { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+    .theory-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3.5px solid var(--cyan);
+      border-radius: 0 9px 9px 0;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      line-height: 1.52;
+      color: var(--text);
+    }
+    .theory-box strong { color: var(--cyan); }
+
+    /* Teacher Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.85);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: min(960px, 96vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    table.results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.results-table th, table.results-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.results-table th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .pill-ok {
+      display: inline-block; padding: 2px 6px; border-radius: 5px;
+      background: rgba(52, 211, 153, 0.16); color: var(--emerald);
+      font-weight: 800; font-size: 0.74rem; margin: 1px 2px;
+    }
+    .pill-no {
+      display: inline-block; padding: 2px 6px; border-radius: 5px;
+      background: rgba(251, 113, 133, 0.16); color: var(--rose);
+      font-weight: 800; font-size: 0.74rem; margin: 1px 2px;
+    }
+    .inspect-row { background: var(--surface-2); }
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      padding: 8px 4px;
+      font-size: 0.8rem;
+    }
+    .inspect-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-3, .match-grid, .review-ans-grid, .options-list.two-col { grid-template-columns: 1fr; }
+      .topbar { padding: 0 14px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">Y1</div>
+      <div>
+        <div class="brand-title">Year 1 Synthesis — End of Topic Assessment</div>
+        <div class="brand-sub" id="topSub">RJC Audio &bull; Auto-Marked Theory Pack</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge" id="studentBadge" style="display:none;"></span>
+      <button class="btn violet-soft" id="teacherBtn" type="button">&#128202; Teacher Results</button>
+      <button class="btn" id="themeBtn" type="button">&#9790; Dark</button>
+      <button class="btn" id="fsBtn" type="button">&#x26F6; Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- START VIEW -->
+    <section class="view active" id="startView">
+      <div class="card">
+        <div class="eyebrow">Year 1 Music Technology &bull; End of Topic Check</div>
+        <h1>Sound Synthesis: End of Topic Questions</h1>
+        <p class="subtitle">
+          Test your understanding of subtractive synthesis and Vital across all three classroom decks.
+          Your answers are auto-marked at the end with full theory explanations for every question.
+        </p>
+
+        <div class="grid-3">
+          <div class="info-tile">
+            <span class="badge">Lesson 1 &bull; 7 Qs</span>
+            <h3>Core Building Blocks</h3>
+            <p>Signal flow, basic waveforms, Low/High/Band-Pass filters, Resonance, ADSR envelopes, and LFOs.</p>
+          </div>
+          <div class="info-tile">
+            <span class="badge emerald">Lesson 2 &bull; 7 Qs</span>
+            <h3>Width, Slopes &amp; Expression</h3>
+            <p>White Noise (SMP), Unison &amp; Phase, 12 vs 24 dB/oct filter slopes, Mono/Legato/Poly, Glide, Velocity &amp; Key Tracking.</p>
+          </div>
+          <div class="info-tile">
+            <span class="badge violet">Lesson 3 &bull; 4 Qs</span>
+            <h3>Wavetables, Arp &amp; FX</h3>
+            <p>Wavetables &amp; Frame Slider, Logic Pro MIDI FX Arpeggiator, Vital Macros, and built-in FX signal order.</p>
+          </div>
+        </div>
+
+        <div class="start-form">
+          <div class="field-wrap">
+            <label for="studentNameInput">Student Full Name (Required)</label>
+            <input type="text" id="studentNameInput" class="text-input" placeholder="Enter your full name..." maxlength="80" autocomplete="name" />
+          </div>
+          <button class="btn primary" id="startBtn" type="button" style="height:44px; padding:0 22px; font-size:0.95rem;">
+            Start Assessment (18 Questions) &rarr;
+          </button>
+        </div>
+        <div class="error-msg" id="startErr"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section class="view" id="quizView">
+      <div class="card" id="questionCard"></div>
+    </section>
+
+    <!-- RESULTS & THEORY REVIEW VIEW -->
+    <section class="view" id="resultsView">
+      <div class="card">
+        <div class="score-hero">
+          <div>
+            <div class="eyebrow">Assessment Complete</div>
+            <h1 id="resStudentHeading" style="margin-bottom:6px;">Results</h1>
+            <div class="save-status" id="saveStatus"></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="score-big" id="resScoreBig">0 / 18</div>
+            <div style="color:var(--muted); font-weight:700; margin-top:4px;" id="resPctText">0%</div>
+          </div>
+        </div>
+
+        <div class="grid-3" id="resTopicGrid" style="margin-bottom:8px;"></div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="retakeBtn" type="button">&#8635; Take Again</button>
+          <a class="btn" href="/slides">&larr; Lesson 1</a>
+          <a class="btn" href="/slides2">Lesson 2</a>
+          <a class="btn" href="/slides3">Lesson 3</a>
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px; margin-bottom:4px;">Answer Key &amp; Theory Explanations</h2>
+      <p class="subtitle" style="font-size:0.92rem;">Review every question below to see the synthesis theory behind each answer.</p>
+      <div class="review-list" id="reviewList"></div>
+    </section>
+  </main>
+
+  <!-- QUIZ FOOTER NAV -->
+  <footer class="quiz-footer" id="quizFooter">
+    <div class="quiz-footer-inner">
+      <button class="btn" id="prevQBtn" type="button">&larr; Prev</button>
+      <div class="q-dots" id="qDots"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn primary" id="nextQBtn" type="button">Next &rarr;</button>
+        <button class="btn emerald" id="submitBtn" type="button" style="display:none;">Submit &amp; Auto-Mark &#10003;</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TEACHER MODAL -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:1.05rem;">&#128202; Teacher Dashboard — Year 1 End of Topic</strong>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="refreshTeacherBtn" type="button" style="display:none;">&#8635; Refresh</button>
+          <button class="btn emerald" id="exportCsvBtn" type="button" style="display:none;">&#8681; Export CSV</button>
+          <button class="btn rose-soft" id="clearLocalBtn" type="button" style="display:none;">Clear Local</button>
+          <button class="btn" id="closeTeacherBtn" type="button">&#10005; Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="teacherPinWrap" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label for="teacherPinInput" style="font-weight:700; font-size:0.92rem;">Teacher PIN:</label>
+          <input type="password" id="teacherPinInput" class="text-input" style="width:170px; height:40px;" placeholder="Enter PIN" maxlength="10" />
+          <button class="btn primary" id="unlockTeacherBtn" type="button">Unlock Results</button>
+          <span id="teacherPinErr" style="color:var(--rose); font-size:0.86rem; font-weight:700;"></span>
+        </div>
+        <div id="teacherContent" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * QUESTION BANK (18 Questions: 7 Lesson 1, 7 Lesson 2, 4 Lesson 3)
+     * Strictly derived from slides.html, slides2.html, slides3.html & GLOSSARY.md
+     * ===================================================================== */
+    const QUESTIONS = [
+      // ---------------- LESSON 1 (7 Questions) ----------------
+      {
+        id: 'q1',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Oscillators',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'Which basic waveform contains ONLY the fundamental frequency with no harmonics, making it ideal for sub-bass?',
+        options: ['Sine', 'Sawtooth', 'Square', 'Triangle'],
+        answer: 'Sine',
+        theory: 'A Sine wave is a pure fundamental frequency with zero overtones/harmonics, producing a clean, smooth sub-bass. Sawtooth contains all harmonics (odd and even), while Square and Triangle contain odd harmonics.'
+      },
+      {
+        id: 'q2',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Architecture',
+        type: 'order',
+        typeLabel: 'Signal Flow Order',
+        prompt: 'Put the four stages of a classic Subtractive Synthesis signal flow in the correct order from start to finish.',
+        hint: 'Click each stage below in order. Click a placed stage to remove it.',
+        items: ['Filter (VCF)', 'Output', 'Oscillator (VCO)', 'Amplifier (VCA)'],
+        answer: ['Oscillator (VCO)', 'Filter (VCF)', 'Amplifier (VCA)', 'Output'],
+        theory: 'Subtractive synthesis works like sculpting marble: the Oscillator (VCO) generates a harmonically rich raw waveform, the Filter (VCF) carves away unwanted frequencies, the Amplifier (VCA) controls output level, and the signal goes to the Output.'
+      },
+      {
+        id: 'q3',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Waveforms',
+        type: 'match',
+        typeLabel: 'Click-to-Match',
+        prompt: 'Match each core waveform to its harmonic content and tone character.',
+        hint: 'Click a waveform on the left, then click its matching description on the right.',
+        left: ['Sine', 'Triangle', 'Sawtooth', 'Square'],
+        right: [
+          'All harmonics (odd + even); bright, buzzy — leads, pads & brass',
+          'Pure fundamental frequency, no overtones — sub-bass',
+          'Odd harmonics only; woody, retro video-game / clarinet tone',
+          'Soft odd harmonics; hollow, flute-like tone'
+        ],
+        answer: {
+          'Sine': 'Pure fundamental frequency, no overtones — sub-bass',
+          'Triangle': 'Soft odd harmonics; hollow, flute-like tone',
+          'Sawtooth': 'All harmonics (odd + even); bright, buzzy — leads, pads & brass',
+          'Square': 'Odd harmonics only; woody, retro video-game / clarinet tone'
+        },
+        theory: 'Each waveform has a distinct harmonic fingerprint. Choosing the right starting oscillator determines which overtones exist before you shape the brightness with a filter.'
+      },
+      {
+        id: 'q4',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Filters',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'What happens to a sound when you turn up Filter Resonance (Q)?',
+        options: [
+          'It boosts frequencies right at the cutoff point, creating a sharp "squelchy" peak',
+          'It slows down the Attack time of the note',
+          'It removes all low frequencies below 100 Hz',
+          'It duplicates the oscillator into detuned stereo voices'
+        ],
+        answer: 'It boosts frequencies right at the cutoff point, creating a sharp "squelchy" peak',
+        theory: 'Cutoff Frequency sets the threshold where frequencies begin to be reduced, while Resonance (Q) emphasises and boosts the narrow band right at that cutoff point—creating a sharp, classic synth peak.'
+      },
+      {
+        id: 'q5',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Filters',
+        type: 'tf',
+        typeLabel: 'True / False',
+        prompt: 'True or False: A Low-Pass Filter (LPF) removes low frequencies and lets high frequencies pass through.',
+        answer: 'False',
+        theory: 'It is the opposite: a Low-Pass Filter (LPF) keeps the lows and cuts the highs (used for warmth and classic synth sweeps). A High-Pass Filter (HPF) cuts the lows and lets the highs pass through.'
+      },
+      {
+        id: 'q6',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · Envelopes',
+        type: 'fill',
+        typeLabel: 'Fill-in-the-Blank',
+        prompt: 'Complete the statement about ADSR Envelopes using the dropdowns.',
+        parts: [
+          'In an ADSR envelope, Attack, Decay, and Release are all ',
+          { key: 'b1', options: ['times', 'levels', 'pitches'] },
+          ', whereas ',
+          { key: 'b2', options: ['Attack', 'Decay', 'Sustain', 'Release'] },
+          ' is the held ',
+          { key: 'b3', options: ['level', 'speed', 'frequency'] },
+          ' while a key stays pressed. A ',
+          { key: 'b4', options: ['Lush Pad', 'Pluck / Arp'] },
+          ' typically uses a slow Attack and a long Release.'
+        ],
+        answer: { b1: 'times', b2: 'Sustain', b3: 'level', b4: 'Lush Pad' },
+        theory: 'Attack is the time to rise to peak, Decay is the time to fall to Sustain, Sustain is the level held while the key is down, and Release is the time to fade to zero after key release. Pads use slow Attack and long Release to swell and fade, while Plucks use instant Attack and 0% Sustain.'
+      },
+      {
+        id: 'q7',
+        lesson: 1,
+        lessonLabel: 'Lesson 1 · LFOs',
+        type: 'match',
+        typeLabel: 'Click-to-Match',
+        prompt: 'Match each LFO destination to the classic musical effect it produces.',
+        hint: 'Click an LFO routing on the left, then click the effect it creates on the right.',
+        left: ['LFO → Pitch', 'LFO → Filter Cutoff', 'LFO → Amplitude (Volume)'],
+        right: [
+          'Tremolo (pulsing volume swell)',
+          'Vibrato (expressive pitch wobble)',
+          'Wah / Wobble (rhythmic brightness sweep)'
+        ],
+        answer: {
+          'LFO → Pitch': 'Vibrato (expressive pitch wobble)',
+          'LFO → Filter Cutoff': 'Wah / Wobble (rhythmic brightness sweep)',
+          'LFO → Amplitude (Volume)': 'Tremolo (pulsing volume swell)'
+        },
+        theory: 'Unlike an Envelope (triggered once per key press), an LFO (Low Frequency Oscillator) cycles continuously—usually below 20 Hz—to create repeating movement in Pitch (Vibrato), Filter Cutoff (Wobble/Wah), or Amplitude (Tremolo).'
+      },
+
+      // ---------------- LESSON 2 (7 Questions) ----------------
+      {
+        id: 'q8',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · White Noise',
+        type: 'fill',
+        typeLabel: 'Fill-in-the-Blank',
+        prompt: 'Complete the explanation of how White Noise works and how to route it in Vital.',
+        parts: [
+          'White noise is ',
+          { key: 'b1', options: ['aperiodic', 'pitched', 'monophonic'] },
+          ' (contains equal energy across all frequencies with no pitch). In Vital, you enable the ',
+          { key: 'b2', options: ['SMP (Sampler)', 'LFO 1', 'ENV 2'] },
+          ' module, choose White Noise, and switch its default destination from ',
+          { key: 'b3', options: ['EFFECTS', 'OSC 1', 'MASTER'] },
+          ' to ',
+          { key: 'b4', options: ['FILTER 1', 'LFO 1', 'UNISON'] },
+          ' so the filter can shape it.'
+        ],
+        answer: { b1: 'aperiodic', b2: 'SMP (Sampler)', b3: 'EFFECTS', b4: 'FILTER 1' },
+        theory: 'Because white noise is aperiodic (non-repeating), it has no fundamental pitch—ideal for breath, snare snap, and hi-hats/cymbals. Vital’s SMP module routes straight to EFFECTS by default, so switching it to FILTER 1 lets you sculpt it (e.g., with a High-Pass Filter for hi-hats).'
+      },
+      {
+        id: 'q9',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Unison',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'What does Unison Mode (Voices & Detune %) do to an oscillator?',
+        options: [
+          'Duplicates the waveform into multiple slightly detuned voices panned across the stereo field',
+          'Limits the synthesizer to play only one note at a time',
+          'Switches the filter from 12 dB/oct to 24 dB/oct',
+          'Removes all high frequencies to create a sub-bass'
+        ],
+        answer: 'Duplicates the waveform into multiple slightly detuned voices panned across the stereo field',
+        theory: 'Unison stacks multiple copies of an oscillator (1–16 voices in Vital), slightly detunes their pitch, and pans them across the stereo field—turning a thin single sawtooth into a wide, thick supersaw.'
+      },
+      {
+        id: 'q10',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Unison & Phase',
+        type: 'tf',
+        typeLabel: 'True / False',
+        prompt: 'True or False: Keeping Phase Randomisation high (100%) on a Unison oscillator helps stop all voices from starting at the exact same point and causing a harsh "laser" transient.',
+        answer: 'True',
+        theory: 'When multiple Unison voices all start at the exact same phase angle simultaneously, their peaks stack up into a sharp, clicky "laser" attack. High Phase Randomisation staggers their start points for a smoother sound.'
+      },
+      {
+        id: 'q11',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Filter Slopes',
+        type: 'multi',
+        typeLabel: 'Multi-Select',
+        prompt: 'Select ALL statements that are TRUE about Filter Slopes (12 dB/oct vs 24 dB/oct).',
+        hint: 'More than one answer is correct — select every true statement.',
+        options: [
+          '24 dB/oct (4-pole) has a steeper roll-off that removes upper harmonics more aggressively',
+          '12 dB/oct (2-pole) has a gentler roll-off, great for warm pads, strings, and brass',
+          '24 dB/oct is classic for punchy basses and squelchy acid leads',
+          '12 dB/oct cuts high frequencies more steeply than 24 dB/oct'
+        ],
+        answer: [
+          '24 dB/oct (4-pole) has a steeper roll-off that removes upper harmonics more aggressively',
+          '12 dB/oct (2-pole) has a gentler roll-off, great for warm pads, strings, and brass',
+          '24 dB/oct is classic for punchy basses and squelchy acid leads'
+        ],
+        theory: 'Filter slope measures attenuation in decibels per octave beyond the cutoff frequency. A 24 dB/oct (4-pole, e.g. Ladder 24dB) slope cuts twice as steeply as a 12 dB/oct (2-pole, e.g. Analog 12dB) slope—making 24 dB/oct tight and focused for basses/leads, while 12 dB/oct lets airy upper harmonics bleed through for pads and brass.'
+      },
+      {
+        id: 'q12',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Voicing',
+        type: 'match',
+        typeLabel: 'Click-to-Match',
+        prompt: 'Match each voicing mode to how it behaves when you play notes.',
+        hint: 'Click a voicing mode on the left, then click its matching behaviour on the right.',
+        left: [
+          'Polyphony (Voices > 1)',
+          'Mono (Voices = 1, Legato OFF)',
+          'Legato (Voices = 1, Legato ON)'
+        ],
+        right: [
+          '1 note at a time; overlapping notes change pitch without retriggering envelopes',
+          'Multiple independent notes ring together for chords and pads',
+          '1 note at a time; every new key press retriggers the Amp & Filter envelopes'
+        ],
+        answer: {
+          'Polyphony (Voices > 1)': 'Multiple independent notes ring together for chords and pads',
+          'Mono (Voices = 1, Legato OFF)': '1 note at a time; every new key press retriggers the Amp & Filter envelopes',
+          'Legato (Voices = 1, Legato ON)': '1 note at a time; overlapping notes change pitch without retriggering envelopes'
+        },
+        theory: 'Voicing controls how many notes can sound at once and whether overlapping notes restart the envelopes. Polyphony is essential for chords, Mono gives punchy retriggered basslines, and Legato creates smooth, vocal-like lead phrasing.'
+      },
+      {
+        id: 'q13',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Glide / Portamento',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'In Vital, how does Legato + Glide behave differently from turning on Always Glide?',
+        options: [
+          'Legato + Glide only slides pitch when notes overlap, whereas Always Glide slides even when there is a gap between notes',
+          'Always Glide only works on chords, whereas Legato + Glide only works on white noise',
+          'Legato + Glide turns off the filter, whereas Always Glide turns on Unison',
+          'There is no difference — both slide on every note'
+        ],
+        answer: 'Legato + Glide only slides pitch when notes overlap, whereas Always Glide slides even when there is a gap between notes',
+        theory: 'Glide (Portamento) smoothly slides pitch from the previous note to the new note over a set time (e.g., 40–90 ms for tight bass slides or 150–280 ms for G-Funk leads). With Legato + Glide, playing detached staccato notes skips the slide; Always Glide slides from the last played note even across gaps.'
+      },
+      {
+        id: 'q14',
+        lesson: 2,
+        lessonLabel: 'Lesson 2 · Expression',
+        type: 'fill',
+        typeLabel: 'Fill-in-the-Blank',
+        prompt: 'Complete the explanation of Velocity and Key Tracking in Vital.',
+        parts: [
+          'Dragging ',
+          { key: 'b1', options: ['Velocity', 'Glide', 'SMP'] },
+          ' onto Filter 1 Cutoff makes harder key hits sound ',
+          { key: 'b2', options: ['brighter', 'quieter', 'slower'] },
+          '. Vital’s ',
+          { key: 'b3', options: ['Note', 'Macro 1', 'Unison'] },
+          ' modulator controls Key Tracking, opening the filter more on ',
+          { key: 'b4', options: ['higher', 'lower'] },
+          ' notes so they keep consistent brightness across the keyboard.'
+        ],
+        answer: { b1: 'Velocity', b2: 'brighter', b3: 'Note', b4: 'higher' },
+        theory: 'Routing MIDI Velocity (how fast/hard a key is pressed) to Filter Cutoff adds dynamic expression. Without Key Tracking (called "Note" in Vital), high notes lose their upper harmonics below a fixed low-pass cutoff and sound duller than low notes.'
+      },
+
+      // ---------------- LESSON 3 (4 Questions) ----------------
+      {
+        id: 'q15',
+        lesson: 3,
+        lessonLabel: 'Lesson 3 · Wavetables',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'How is a Wavetable in Vital different from a single basic waveform like a static Sawtooth?',
+        options: [
+          'It holds a stack of different wave shapes that you can smoothly glide through using the Frame Slider',
+          'It can only play a quiet sine wave with no harmonics',
+          'It automatically adds reverb and delay to every note',
+          'It replaces the need for MIDI notes in Logic Pro'
+        ],
+        answer: 'It holds a stack of different wave shapes that you can smoothly glide through using the Frame Slider',
+        theory: 'A wavetable acts like a flipbook of wave shapes inside one oscillator. Moving the Frame Slider (or attaching an LFO/Envelope to it) morphs smoothly between shapes, and Vital’s Pencil Editor lets you draw custom waves and keyframes.'
+      },
+      {
+        id: 'q16',
+        lesson: 3,
+        lessonLabel: 'Lesson 3 · Arpeggiator & MIDI FX',
+        type: 'order',
+        typeLabel: 'Channel Strip Order',
+        prompt: 'Vital does not have a built-in arpeggiator. Put the Logic Pro Channel Strip slots in the correct top-to-bottom order to arpeggiate Vital.',
+        hint: 'Click the slots in order from top (first) to bottom (last).',
+        items: ['Audio FX & Sends', 'Vital (Instrument Slot)', 'Arp (MIDI FX Slot)'],
+        answer: ['Arp (MIDI FX Slot)', 'Vital (Instrument Slot)', 'Audio FX & Sends'],
+        theory: 'An arpeggiator works with MIDI note instructions (Note On, Note Off, and Velocity 0–127)—not audio. It must sit in the MIDI FX slot above Vital so it turns your held chord into rhythmic MIDI notes before Vital generates audio and sends it to Audio FX.'
+      },
+      {
+        id: 'q17',
+        lesson: 3,
+        lessonLabel: 'Lesson 3 · Vital Macros',
+        type: 'tf',
+        typeLabel: 'True / False',
+        prompt: 'True or False: A single Macro knob in Vital can only control one parameter at a time, and all linked controls must move upwards together.',
+        answer: 'False',
+        theory: 'Vital’s 4 Macro knobs are master controls that can move multiple synth parameters at once—and in opposite directions (e.g., opening Filter Cutoff +80% and adding Distortion +100% while turning Reverb down -50%), making live Mod Wheel (CC 1) playing and Logic automation much faster.'
+      },
+      {
+        id: 'q18',
+        lesson: 3,
+        lessonLabel: 'Lesson 3 · Built-In FX Order',
+        type: 'mcq',
+        typeLabel: 'Multiple Choice',
+        prompt: 'Vital’s EFFECTS tab runs in series from top to bottom. What happens if you drag Distortion AFTER Reverb?',
+        options: [
+          'The reverb tails themselves get distorted, creating a loud, gritty wall of sound',
+          'The reverb disappears completely',
+          'The synth automatically switches to Mono mode',
+          'Both effects sound identical regardless of their order'
+        ],
+        answer: 'The reverb tails themselves get distorted, creating a loud, gritty wall of sound',
+        theory: 'Because serial effects feed directly from one into the next, order matters. Distortion → Reverb gives a gritty synth wrapped in clean, smooth room space, whereas Reverb → Distortion distorts the echoing reverb tails into a heavy, noisy wall of sound.'
+      }
+    ];
+
+    const LOCAL_STORAGE_KEY = 'rjc_year1_eot_submissions_v1';
+    const LESSON_KEY = 'year1-eot';
+    const LOCAL_PIN = '01823';
+
+    /* =====================================================================
+     * STATE
+     * ===================================================================== */
+    let studentName = '';
+    let currentQ = 0;
+    const responses = {}; // q.id -> value
+    let matchPickLeft = null;
+    let cachedTeacherPin = '';
+    let cachedTeacherRows = [];
+
+    /* =====================================================================
+     * ELEMENTS
+     * ===================================================================== */
+    const startView = document.getElementById('startView');
+    const quizView = document.getElementById('quizView');
+    const resultsView = document.getElementById('resultsView');
+    const quizFooter = document.getElementById('quizFooter');
+    const progressFill = document.getElementById('progressFill');
+    const studentBadge = document.getElementById('studentBadge');
+    const questionCard = document.getElementById('questionCard');
+    const qDots = document.getElementById('qDots');
+    const prevQBtn = document.getElementById('prevQBtn');
+    const nextQBtn = document.getElementById('nextQBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function escHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function switchView(name) {
+      startView.classList.toggle('active', name === 'start');
+      quizView.classList.toggle('active', name === 'quiz');
+      resultsView.classList.toggle('active', name === 'results');
+      quizFooter.classList.toggle('active', name === 'quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function isAnswered(q) {
+      const val = responses[q.id];
+      if (q.type === 'mcq' || q.type === 'tf') return typeof val === 'string' && val.length > 0;
+      if (q.type === 'multi') return Array.isArray(val) && val.length > 0;
+      if (q.type === 'order') return Array.isArray(val) && val.length === q.items.length;
+      if (q.type === 'match') return val && Object.keys(val).length === q.left.length;
+      if (q.type === 'fill') {
+        const keys = Object.keys(q.answer);
+        return val && keys.every(k => val[k] && val[k].length > 0);
+      }
+      return false;
+    }
+
+    function checkCorrect(q) {
+      const val = responses[q.id];
+      if (!isAnswered(q)) return false;
+      if (q.type === 'mcq' || q.type === 'tf') return val === q.answer;
+      if (q.type === 'multi') {
+        const a = [...val].sort();
+        const b = [...q.answer].sort();
+        return a.length === b.length && a.every((v, i) => v === b[i]);
+      }
+      if (q.type === 'order') {
+        return val.length === q.answer.length && val.every((v, i) => v === q.answer[i]);
+      }
+      if (q.type === 'match') {
+        return q.left.every(k => val[k] === q.answer[k]);
+      }
+      if (q.type === 'fill') {
+        return Object.keys(q.answer).every(k => val[k] === q.answer[k]);
+      }
+      return false;
+    }
+
+    function formatAnswer(q, val) {
+      if (!val || (Array.isArray(val) && !val.length)) return '(Not answered)';
+      if (q.type === 'mcq' || q.type === 'tf') return val;
+      if (q.type === 'multi') return val.join(' • ');
+      if (q.type === 'order') return val.join(' → ');
+      if (q.type === 'match') {
+        return q.left.map(k => `${k}: ${val[k] || '—'}`).join(' | ');
+      }
+      if (q.type === 'fill') {
+        return Object.keys(q.answer).map((k, idx) => `(${idx + 1}) ${val[k] || '—'}`).join(', ');
+      }
+      return String(val);
+    }
+
+    function updateProgress() {
+      const answeredCount = QUESTIONS.filter(isAnswered).length;
+      progressFill.style.width = `${(answeredCount / QUESTIONS.length) * 100}%`;
+      document.getElementById('topSub').textContent = `${answeredCount} / ${QUESTIONS.length} answered`;
+
+      qDots.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'q-dot';
+        if (idx === currentQ) dot.classList.add('current');
+        else if (isAnswered(q)) dot.classList.add('answered');
+        dot.textContent = String(idx + 1);
+        dot.title = `Question ${idx + 1} (${q.lessonLabel})`;
+        dot.onclick = () => { currentQ = idx; renderQuestion(); };
+        qDots.appendChild(dot);
+      });
+
+      prevQBtn.disabled = currentQ === 0;
+      const isLast = currentQ === QUESTIONS.length - 1;
+      nextQBtn.style.display = isLast ? 'none' : 'inline-flex';
+      submitBtn.style.display = isLast || answeredCount === QUESTIONS.length ? 'inline-flex' : 'none';
+    }
+
+    function lessonBadgeClass(lessonNum) {
+      if (lessonNum === 1) return 'badge';
+      if (lessonNum === 2) return 'badge emerald';
+      return 'badge violet';
+    }
+
+    /* =====================================================================
+     * RENDER QUESTION
+     * ===================================================================== */
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      matchPickLeft = null;
+
+      let bodyHtml = '';
+
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        bodyHtml = `<div class="options-list">
+          ${q.options.map((opt, idx) => {
+            const sel = responses[q.id] === opt ? 'selected' : '';
+            return `<button type="button" class="opt-btn ${sel}" data-opt-idx="${idx}">
+              <span class="opt-marker">${letters[idx]}</span>
+              <span>${escHtml(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (q.type === 'tf') {
+        bodyHtml = `<div class="options-list two-col">
+          ${['True', 'False'].map(opt => {
+            const sel = responses[q.id] === opt ? 'selected' : '';
+            return `<button type="button" class="opt-btn ${sel}" data-tf="${opt}" style="justify-content:center; padding:20px; font-size:1.08rem;">
+              <span class="opt-marker">${opt[0]}</span>
+              <span>${opt}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (q.type === 'multi') {
+        const chosen = Array.isArray(responses[q.id]) ? responses[q.id] : [];
+        bodyHtml = `<div class="options-list">
+          ${q.options.map((opt, idx) => {
+            const sel = chosen.includes(opt) ? 'selected' : '';
+            return `<button type="button" class="opt-btn ${sel}" data-multi-idx="${idx}">
+              <span class="opt-marker">${sel ? '&#10003;' : ''}</span>
+              <span>${escHtml(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (q.type === 'fill') {
+        const chosen = responses[q.id] || {};
+        const sentenceHtml = q.parts.map(part => {
+          if (typeof part === 'string') return escHtml(part);
+          const cur = chosen[part.key] || '';
+          const opts = [`<option value="">-- select --</option>`]
+            .concat(part.options.map(o => `<option value="${escHtml(o)}" ${cur === o ? 'selected' : ''}>${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="fill-select" data-blank="${part.key}">${opts}</select>`;
+        }).join('');
+        bodyHtml = `<div class="fill-sentence">${sentenceHtml}</div>`;
+      } else if (q.type === 'order') {
+        const placed = Array.isArray(responses[q.id]) ? responses[q.id] : [];
+        const remaining = q.items.filter(item => !placed.includes(item));
+        const slotsHtml = placed.length
+          ? placed.map((item, idx) =>
+              `<button type="button" class="order-chip placed" data-remove-order="${idx}">${idx + 1}. ${escHtml(item)} &times;</button>` +
+              (idx < placed.length - 1 ? '<span class="order-arrow">&rarr;</span>' : '')
+            ).join('')
+          : `<span style="color:var(--muted); font-size:0.9rem;">Click stages below in order to build the signal path...</span>`;
+        const poolHtml = remaining.map(item =>
+          `<button type="button" class="order-chip" data-add-order="${escHtml(item)}">${escHtml(item)}</button>`
+        ).join('');
+        bodyHtml = `
+          <div class="order-zone">
+            <div class="order-slots">${slotsHtml}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:0.82rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Available Stages</span>
+              <button type="button" class="btn" id="resetOrderBtn" style="height:32px; font-size:0.8rem;">&#8635; Reset Order</button>
+            </div>
+            <div class="order-pool">${poolHtml || '<span style="color:var(--emerald); font-size:0.88rem; font-weight:700;">All stages placed!</span>'}</div>
+          </div>`;
+      } else if (q.type === 'match') {
+        const pairs = responses[q.id] || {};
+        const letters = ['A', 'B', 'C', 'D'];
+        const leftHtml = q.left.map((term, idx) => {
+          const paired = Boolean(pairs[term]);
+          return `<button type="button" class="match-item" data-match-left="${idx}">
+            <span>${escHtml(term)}</span>
+            ${paired ? `<span class="pair-tag pair-${idx}">${letters[idx]}</span>` : `<span style="color:var(--muted); font-size:0.78rem;">Pick</span>`}
+          </button>`;
+        }).join('');
+
+        const rightHtml = q.right.map((def, rIdx) => {
+          const matchedLeftIdx = q.left.findIndex(k => pairs[k] === def);
+          return `<button type="button" class="match-item" data-match-right="${rIdx}">
+            <span>${escHtml(def)}</span>
+            ${matchedLeftIdx >= 0 ? `<span class="pair-tag pair-${matchedLeftIdx}">${letters[matchedLeftIdx]}</span>` : ''}
+          </button>`;
+        }).join('');
+
+        bodyHtml = `
+          <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            <button type="button" class="btn" id="resetMatchBtn" style="height:32px; font-size:0.8rem;">&#8635; Reset Matches</button>
+          </div>
+          <div class="match-grid">
+            <div class="match-col">
+              <div class="match-col-title">1. Select Term</div>
+              ${leftHtml}
+            </div>
+            <div class="match-col">
+              <div class="match-col-title">2. Select Matching Description</div>
+              ${rightHtml}
+            </div>
+          </div>`;
+      }
+
+      questionCard.innerHTML = `
+        <div class="q-header">
+          <div class="q-meta">
+            <span class="${lessonBadgeClass(q.lesson)}">${escHtml(q.lessonLabel)}</span>
+            <span class="badge amber">${escHtml(q.typeLabel)}</span>
+          </div>
+          <span class="q-counter">Question ${currentQ + 1} of ${QUESTIONS.length}</span>
+        </div>
+        <div class="q-prompt">${escHtml(q.prompt)}</div>
+        ${q.hint ? `<div class="q-hint">${escHtml(q.hint)}</div>` : ''}
+        ${bodyHtml}
+      `;
+
+      bindQuestionEvents(q);
+      updateProgress();
+    }
+
+    function bindQuestionEvents(q) {
+      if (q.type === 'mcq') {
+        questionCard.querySelectorAll('[data-opt-idx]').forEach(btn => {
+          btn.onclick = () => {
+            responses[q.id] = q.options[Number(btn.dataset.optIdx)];
+            renderQuestion();
+          };
+        });
+      } else if (q.type === 'tf') {
+        questionCard.querySelectorAll('[data-tf]').forEach(btn => {
+          btn.onclick = () => {
+            responses[q.id] = btn.dataset.tf;
+            renderQuestion();
+          };
+        });
+      } else if (q.type === 'multi') {
+        questionCard.querySelectorAll('[data-multi-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const opt = q.options[Number(btn.dataset.multiIdx)];
+            const cur = Array.isArray(responses[q.id]) ? [...responses[q.id]] : [];
+            const i = cur.indexOf(opt);
+            if (i >= 0) cur.splice(i, 1);
+            else cur.push(opt);
+            responses[q.id] = cur;
+            renderQuestion();
+          };
+        });
+      } else if (q.type === 'fill') {
+        questionCard.querySelectorAll('[data-blank]').forEach(sel => {
+          sel.onchange = () => {
+            responses[q.id] = Object.assign({}, responses[q.id], { [sel.dataset.blank]: sel.value });
+            updateProgress();
+          };
+        });
+      } else if (q.type === 'order') {
+        questionCard.querySelectorAll('[data-add-order]').forEach(btn => {
+          btn.onclick = () => {
+            const cur = Array.isArray(responses[q.id]) ? [...responses[q.id]] : [];
+            cur.push(btn.dataset.addOrder);
+            responses[q.id] = cur;
+            renderQuestion();
+          };
+        });
+        questionCard.querySelectorAll('[data-remove-order]').forEach(btn => {
+          btn.onclick = () => {
+            const cur = Array.isArray(responses[q.id]) ? [...responses[q.id]] : [];
+            cur.splice(Number(btn.dataset.removeOrder), 1);
+            responses[q.id] = cur;
+            renderQuestion();
+          };
+        });
+        const rst = document.getElementById('resetOrderBtn');
+        if (rst) rst.onclick = () => { responses[q.id] = []; renderQuestion(); };
+      } else if (q.type === 'match') {
+        const leftBtns = Array.from(questionCard.querySelectorAll('[data-match-left]'));
+        leftBtns.forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.matchLeft);
+            const term = q.left[idx];
+            // If already paired and clicked again without picking another, unpair it
+            if (matchPickLeft === term) {
+              matchPickLeft = null;
+              leftBtns.forEach(b => b.classList.remove('active-pick'));
+              return;
+            }
+            matchPickLeft = term;
+            leftBtns.forEach(b => b.classList.remove('active-pick'));
+            btn.classList.add('active-pick');
+          };
+        });
+        questionCard.querySelectorAll('[data-match-right]').forEach(btn => {
+          btn.onclick = () => {
+            const def = q.right[Number(btn.dataset.matchRight)];
+            const pairs = Object.assign({}, responses[q.id]);
+            if (!matchPickLeft) {
+              // Clicking a paired right item unpairs it
+              const owner = q.left.find(k => pairs[k] === def);
+              if (owner) {
+                delete pairs[owner];
+                responses[q.id] = pairs;
+                renderQuestion();
+              }
+              return;
+            }
+            // Remove any previous owner of this right definition
+            q.left.forEach(k => { if (pairs[k] === def) delete pairs[k]; });
+            pairs[matchPickLeft] = def;
+            responses[q.id] = pairs;
+            matchPickLeft = null;
+            renderQuestion();
+          };
+        });
+        const rst = document.getElementById('resetMatchBtn');
+        if (rst) rst.onclick = () => { responses[q.id] = {}; renderQuestion(); };
+      }
+    }
+
+    /* =====================================================================
+     * SUBMISSION & AUTO-MARKING
+     * ===================================================================== */
+    function saveLocalRecord(record) {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+        list.unshift(record);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+      } catch (_) {}
+    }
+
+    function loadLocalRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function submitAssessment() {
+      const unanswered = QUESTIONS.filter(q => !isAnswered(q));
+      if (unanswered.length > 0) {
+        const ok = confirm(`You still have ${unanswered.length} unanswered question(s). Submit anyway?`);
+        if (!ok) return;
+      }
+
+      let totalScore = 0;
+      const lessonStats = {
+        1: { score: 0, total: 0, title: 'Lesson 1 · Basics' },
+        2: { score: 0, total: 0, title: 'Lesson 2 · Width & Expression' },
+        3: { score: 0, total: 0, title: 'Lesson 3 · Wavetables & FX' }
+      };
+      const answersDetail = {};
+
+      QUESTIONS.forEach(q => {
+        const correct = checkCorrect(q);
+        lessonStats[q.lesson].total += 1;
+        if (correct) {
+          totalScore += 1;
+          lessonStats[q.lesson].score += 1;
+        }
+        answersDetail[q.id] = {
+          chosen: formatAnswer(q, responses[q.id]),
+          expected: formatAnswer(q, q.answer),
+          correct,
+          lesson: q.lesson
+        };
+      });
+
+      const pct = Math.round((totalScore / QUESTIONS.length) * 100);
+      const createdAt = new Date().toISOString();
+      const record = {
+        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+        lesson: LESSON_KEY,
+        studentName,
+        score: totalScore,
+        total: QUESTIONS.length,
+        answers: answersDetail,
+        createdAt
+      };
+
+      // Always mirror locally
+      saveLocalRecord(record);
+
+      // Render Results View
+      document.getElementById('resStudentHeading').textContent = `${studentName} — Assessment Results`;
+      document.getElementById('resScoreBig').textContent = `${totalScore} / ${QUESTIONS.length}`;
+      document.getElementById('resPctText').textContent = `${pct}% overall`;
+
+      const topicGrid = document.getElementById('resTopicGrid');
+      topicGrid.innerHTML = [1, 2, 3].map(num => {
+        const st = lessonStats[num];
+        const lp = Math.round((st.score / st.total) * 100);
+        return `<div class="info-tile">
+          <span class="${lessonBadgeClass(num)}">${st.title}</span>
+          <h3 style="font-size:1.35rem; margin-top:4px;">${st.score} / ${st.total} <span style="font-size:0.9rem; color:var(--muted);">(${lp}%)</span></h3>
+        </div>`;
+      }).join('');
+
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = QUESTIONS.map((q, idx) => {
+        const item = answersDetail[q.id];
+        return `<div class="review-card ${item.correct ? 'is-correct' : 'is-wrong'}">
+          <div class="q-header" style="margin-bottom:0;">
+            <div class="q-meta">
+              <span class="${lessonBadgeClass(q.lesson)}">${escHtml(q.lessonLabel)}</span>
+              <span class="badge ${item.correct ? 'emerald' : 'rose'}">${item.correct ? '&#10003; Correct (1/1)' : '&#10007; Incorrect (0/1)'}</span>
+            </div>
+            <span class="q-counter">Q${idx + 1}</span>
+          </div>
+          <div style="font-weight:700; font-size:1.02rem; line-height:1.4;">${escHtml(q.prompt)}</div>
+          <div class="review-ans-grid">
+            <div class="review-ans-box">
+              <strong>Your Answer</strong>
+              <span style="color:${item.correct ? 'var(--emerald)' : 'var(--rose)'}; font-weight:600;">${escHtml(item.chosen)}</span>
+            </div>
+            <div class="review-ans-box">
+              <strong>Correct Answer</strong>
+              <span style="color:var(--emerald); font-weight:600;">${escHtml(item.expected)}</span>
+            </div>
+          </div>
+          <div class="theory-box">
+            <strong>Theory Behind the Answer:</strong> ${escHtml(q.theory)}
+          </div>
+        </div>`;
+      }).join('');
+
+      progressFill.style.width = '100%';
+      switchView('results');
+
+      // Persist to Cloudflare Pages D1 API
+      const saveStatus = document.getElementById('saveStatus');
+      saveStatus.style.color = 'var(--amber)';
+      saveStatus.textContent = 'Saving your results to Teacher Dashboard...';
+
+      try {
+        const res = await fetch('/api/v1/slides-quiz', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lesson: LESSON_KEY,
+            studentName,
+            score: totalScore,
+            total: QUESTIONS.length,
+            answers: answersDetail
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        saveStatus.style.color = 'var(--emerald)';
+        saveStatus.textContent = '✓ Results recorded for your teacher.';
+      } catch (_) {
+        saveStatus.style.color = 'var(--amber)';
+        saveStatus.textContent = '✓ Auto-marked and saved locally (server offline).';
+      }
+    }
+
+    /* =====================================================================
+     * TEACHER DASHBOARD (PIN: 01823)
+     * ===================================================================== */
+    const teacherModal = document.getElementById('teacherModal');
+    const teacherPinWrap = document.getElementById('teacherPinWrap');
+    const teacherContent = document.getElementById('teacherContent');
+    const teacherPinErr = document.getElementById('teacherPinErr');
+
+    async function loadTeacherDashboard() {
+      teacherPinErr.textContent = '';
+      let rows = [];
+      let sourceLabel = '';
+
+      // Try server API first
+      let serverOk = false;
+      try {
+        const res = await fetch(`/api/v1/slides-quiz?pin=${encodeURIComponent(cachedTeacherPin)}&lesson=${encodeURIComponent(LESSON_KEY)}`);
+        if (res.ok) {
+          const data = await res.json();
+          rows = data.responses || [];
+          serverOk = true;
+          sourceLabel = 'Cloudflare D1 Live Database';
+        }
+      } catch (_) {}
+
+      // If server unavailable, allow local unlock with PIN 01823
+      if (!serverOk) {
+        if (cachedTeacherPin !== LOCAL_PIN) {
+          teacherPinErr.textContent = 'Invalid PIN. Please try again.';
+          return;
+        }
+        rows = loadLocalRecords();
+        sourceLabel = 'Local Browser Storage (offline / preview mode)';
+      }
+
+      cachedTeacherRows = rows;
+      teacherPinWrap.style.display = 'none';
+      teacherContent.style.display = 'block';
+      document.getElementById('refreshTeacherBtn').style.display = 'inline-flex';
+      document.getElementById('exportCsvBtn').style.display = 'inline-flex';
+      document.getElementById('clearLocalBtn').style.display = serverOk ? 'none' : 'inline-flex';
+
+      if (!rows.length) {
+        teacherContent.innerHTML = `<p style="color:var(--muted);">No student submissions recorded yet (${escHtml(sourceLabel)}). Click Refresh as students finish.</p>`;
+        return;
+      }
+
+      const avg = (rows.reduce((sum, r) => sum + Number(r.score || 0), 0) / rows.length).toFixed(1);
+      const avgPct = Math.round((Number(avg) / QUESTIONS.length) * 100);
+
+      // Compute most missed question
+      const missCounts = {};
+      QUESTIONS.forEach(q => { missCounts[q.id] = 0; });
+      rows.forEach(r => {
+        QUESTIONS.forEach(q => {
+          const item = r.answers && r.answers[q.id];
+          if (!item || !item.correct) missCounts[q.id] += 1;
+        });
+      });
+      const worstQ = QUESTIONS.reduce((a, b) => (missCounts[b.id] > missCounts[a.id] ? b : a), QUESTIONS[0]);
+      const worstIdx = QUESTIONS.findIndex(q => q.id === worstQ.id) + 1;
+
+      const tableRows = rows.map((r, rIdx) => {
+        const lScore = (num) => {
+          const qs = QUESTIONS.filter(q => q.lesson === num);
+          const got = qs.filter(q => r.answers && r.answers[q.id] && r.answers[q.id].correct).length;
+          return `${got}/${qs.length}`;
+        };
+        const pct = Math.round((r.score / (r.total || QUESTIONS.length)) * 100);
+        const time = r.createdAt ? new Date(r.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const pills = QUESTIONS.map((q, i) => {
+          const it = r.answers && r.answers[q.id];
+          const ok = it && it.correct;
+          return `<span class="${ok ? 'pill-ok' : 'pill-no'}" title="${escHtml(it ? it.chosen : '')}">Q${i + 1}</span>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td><strong>${escHtml(r.studentName)}</strong><div style="font-size:0.75rem; color:var(--muted);">${time}</div></td>
+            <td><strong style="color:var(--cyan);">${r.score} / ${r.total}</strong> <span style="color:var(--muted);">(${pct}%)</span></td>
+            <td style="white-space:nowrap; font-size:0.8rem;">L1: ${lScore(1)} &bull; L2: ${lScore(2)} &bull; L3: ${lScore(3)}</td>
+            <td>${pills}</td>
+            <td><button type="button" class="btn" style="height:28px; font-size:0.76rem; padding:0 10px;" data-inspect="${rIdx}">Inspect</button></td>
+          </tr>
+          <tr class="inspect-row" id="inspectRow-${rIdx}" style="display:none;">
+            <td colspan="5">
+              <div class="inspect-grid">
+                ${QUESTIONS.map((q, i) => {
+                  const it = r.answers && r.answers[q.id];
+                  const ok = it && it.correct;
+                  return `<div class="inspect-item">
+                    <div style="font-weight:800; color:${ok ? 'var(--emerald)' : 'var(--rose)'};">Q${i + 1} (${escHtml(q.lessonLabel)}) ${ok ? '✓' : '✗'}</div>
+                    <div style="color:var(--muted); margin-top:3px;"><strong>Student:</strong> ${escHtml(it ? it.chosen : '(blank)')}</div>
+                    ${!ok ? `<div style="color:var(--text); margin-top:2px;"><strong>Expected:</strong> ${escHtml(formatAnswer(q, q.answer))}</div>` : ''}
+                  </div>`;
+                }).join('')}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      teacherContent.innerHTML = `
+        <div class="grid-3" style="margin:0 0 14px;">
+          <div class="info-tile">
+            <span class="badge">Submissions</span>
+            <h3 style="font-size:1.3rem;">${rows.length}</h3>
+            <p>${escHtml(sourceLabel)}</p>
+          </div>
+          <div class="info-tile">
+            <span class="badge emerald">Class Average</span>
+            <h3 style="font-size:1.3rem;">${avg} / ${QUESTIONS.length} (${avgPct}%)</h3>
+            <p>Across all recorded attempts</p>
+          </div>
+          <div class="info-tile">
+            <span class="badge rose">Most Missed</span>
+            <h3 style="font-size:1.05rem;">Q${worstIdx} (${missCounts[worstQ.id]}/${rows.length} missed)</h3>
+            <p>${escHtml(worstQ.lessonLabel)}</p>
+          </div>
+        </div>
+        <table class="results-table">
+          <thead>
+            <tr><th>Student</th><th>Score</th><th>By Lesson</th><th>Questions (Hover for Answer)</th><th></th></tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      `;
+
+      teacherContent.querySelectorAll('[data-inspect]').forEach(btn => {
+        btn.onclick = () => {
+          const row = document.getElementById(`inspectRow-${btn.dataset.inspect}`);
+          const open = row.style.display === 'table-row';
+          row.style.display = open ? 'none' : 'table-row';
+          btn.textContent = open ? 'Inspect' : 'Hide';
+        };
+      });
+    }
+
+    /* =====================================================================
+     * EVENT LISTENERS
+     * ===================================================================== */
+    document.getElementById('startBtn').onclick = () => {
+      const nameVal = document.getElementById('studentNameInput').value.trim();
+      const err = document.getElementById('startErr');
+      if (!nameVal) {
+        err.textContent = 'Please enter your full name before starting.';
+        document.getElementById('studentNameInput').focus();
+        return;
+      }
+      err.textContent = '';
+      studentName = nameVal;
+      studentBadge.textContent = studentName;
+      studentBadge.style.display = 'inline-block';
+      currentQ = 0;
+      switchView('quiz');
+      renderQuestion();
+    };
+
+    document.getElementById('studentNameInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('startBtn').click();
+    });
+
+    prevQBtn.onclick = () => { if (currentQ > 0) { currentQ--; renderQuestion(); } };
+    nextQBtn.onclick = () => { if (currentQ < QUESTIONS.length - 1) { currentQ++; renderQuestion(); } };
+    submitBtn.onclick = submitAssessment;
+
+    document.getElementById('retakeBtn').onclick = () => {
+      Object.keys(responses).forEach(k => delete responses[k]);
+      currentQ = 0;
+      switchView('quiz');
+      renderQuestion();
+    };
+
+    // Teacher Modal Controls
+    document.getElementById('teacherBtn').onclick = () => {
+      teacherModal.classList.add('open');
+      if (cachedTeacherPin) loadTeacherDashboard();
+      else document.getElementById('teacherPinInput').focus();
+    };
+    document.getElementById('closeTeacherBtn').onclick = () => teacherModal.classList.remove('open');
+    document.getElementById('unlockTeacherBtn').onclick = () => {
+      cachedTeacherPin = document.getElementById('teacherPinInput').value.trim();
+      loadTeacherDashboard();
+    };
+    document.getElementById('teacherPinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('unlockTeacherBtn').click();
+    });
+    document.getElementById('refreshTeacherBtn').onclick = () => { if (cachedTeacherPin) loadTeacherDashboard(); };
+    document.getElementById('clearLocalBtn').onclick = () => {
+      if (confirm('Clear locally stored results in this browser?')) {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        loadTeacherDashboard();
+      }
+    };
+    document.getElementById('exportCsvBtn').onclick = () => {
+      if (!cachedTeacherRows.length) return;
+      const qHeaders = QUESTIONS.map((q, i) => `Q${i + 1}`);
+      const header = ['Student Name', 'Score', 'Total', 'Timestamp', ...qHeaders];
+      const lines = [header.join(',')].concat(cachedTeacherRows.map(r => {
+        const qs = QUESTIONS.map(q => {
+          const val = (r.answers && r.answers[q.id] && r.answers[q.id].chosen) || '';
+          return `"${String(val).replace(/"/g, '""')}"`;
+        });
+        return [`"${String(r.studentName || '').replace(/"/g, '""')}"`, r.score, r.total, `"${r.createdAt || ''}"`, ...qs].join(',');
+      }));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'year1_synthesis_eot_results.csv';
+      a.click();
+    };
+
+    // Dark/Light Board & Fullscreen
+    document.getElementById('themeBtn').onclick = () => {
+      const isLight = document.body.classList.toggle('light');
+      document.getElementById('themeBtn').innerHTML = isLight ? '&#9728; Light' : '&#9790; Dark';
+    };
+    document.getElementById('fsBtn').onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    };
+  </script>
+</body>
+</html>
