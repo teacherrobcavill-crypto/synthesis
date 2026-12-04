@@ -140,7 +140,7 @@ export async function onRequestPost(context) {
     ? body.presetName.trim().slice(0, 120)
     : null;
   const presetData = typeof body?.presetData === 'string' && body.presetData.length > 0
-    ? body.presetData.slice(0, 2000000)
+    ? body.presetData.slice(0, 5000000)
     : null;
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();

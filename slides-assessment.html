@@ -1761,9 +1761,9 @@
         statusEl.textContent = '';
         return;
       }
-      if (file.size > 2000000) {
+      if (file.size > 5000000) {
         statusEl.style.color = 'var(--rose)';
-        statusEl.textContent = 'File too large (max 2 MB).';
+        statusEl.textContent = 'File too large (max 5 MB).';
         e.target.value = '';
         attachedPresetName = null;
         attachedPresetData = null;
