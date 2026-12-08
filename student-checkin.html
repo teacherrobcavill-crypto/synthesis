@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Subtractive Synthesis — Student Understanding Check-In | RJC Audio</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --bg-grad: radial-gradient(circle at top center, #1b2438 0%, #0b0f19 60%);
+    --card: #131a29;
+    --card-alt: #182235;
+    --input-bg: #0d1320;
+    --border: #263248;
+    --border-focus: #38bdf8;
+    --ink: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --teal: #2dd4bf;
+    --purple: #a78bfa;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --rose: #fb7185;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+  }
+
+  body.light {
+    --bg: #f8fafc;
+    --bg-grad: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%);
+    --card: #ffffff;
+    --card-alt: #f1f5f9;
+    --input-bg: #ffffff;
+    --border: #cbd5e1;
+    --border-focus: #2563eb;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --blue: #0284c7;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+    --green: #059669;
+    --rose: #e11d48;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg-grad);
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 20px 72px;
+    flex: 1;
+  }
+
+  /* Top navigation */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .nav-btn.teacher-btn {
+    border-color: rgba(167, 139, 250, 0.45);
+    color: var(--purple);
+  }
+
+  .nav-btn.teacher-btn:hover {
+    background: rgba(167, 139, 250, 0.12);
+    border-color: var(--purple);
+  }
+
+  /* Hero */
+  header.hero {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--blue), var(--amber), var(--rose));
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+
+  header.hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  header.hero p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 68ch;
+    font-size: 0.98rem;
+  }
+
+  /* Cards */
+  section.card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .step-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .tag-blue { background: rgba(56, 189, 248, 0.15); color: var(--blue); }
+  .tag-green { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+  .tag-rose { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
+  .tag-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+  .tag-purple { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+
+  section.card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+
+  .helper-text {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* Inputs */
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+
+  textarea {
+    min-height: 135px;
+    resize: vertical;
+  }
+
+  /* Feedback boxes grid */
+  .feedback-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .feedback-grid { grid-template-columns: 1fr; }
+  }
+
+  .fb-box {
+    background: var(--card-alt);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .fb-box.understand {
+    border-top: 4px solid var(--green);
+  }
+
+  .fb-box.dont-understand {
+    border-top: 4px solid var(--rose);
+  }
+
+  .fb-box.questions {
+    border-top: 4px solid var(--blue);
+  }
+
+  .fb-box label {
+    font-weight: 800;
+    font-size: 1.04rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fb-box.understand label { color: var(--green); }
+  .fb-box.dont-understand label { color: var(--rose); }
+  .fb-box.questions label { color: var(--blue); }
+
+  .fb-box.understand textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+  }
+
+  .fb-box.dont-understand textarea:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18);
+  }
+
+  .fb-prompt {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .char-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* Topic confidence checklist */
+  .lesson-group {
+    margin-bottom: 16px;
+  }
+
+  .lesson-group:last-child { margin-bottom: 0; }
+
+  .lesson-group-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  .topic-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .topic-row {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s;
+  }
+
+  .topic-row[data-state="got-it"] { border-color: rgba(52, 211, 153, 0.55); }
+  .topic-row[data-state="unsure"] { border-color: rgba(251, 191, 36, 0.55); }
+  .topic-row[data-state="need-help"] { border-color: rgba(251, 113, 133, 0.6); }
+
+  .topic-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rag-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .rag-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 5px 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .rag-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+  .rag-btn.active-green {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .rag-btn.active-amber {
+    background: rgba(251, 191, 36, 0.2);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .rag-btn.active-rose {
+    background: rgba(251, 113, 133, 0.2);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  /* Action bar */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .btn {
+    border: 1.5px solid var(--border);
+    background: var(--card-alt);
+    color: var(--ink);
+    padding: 11px 18px;
+    border-radius: 11px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { border-color: var(--blue); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #0b0f19;
+  }
+
+  body.light .btn-primary { color: #ffffff; }
+
+  .btn-primary:hover { filter: brightness(1.08); }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  .btn-danger {
+    border-color: rgba(251, 113, 133, 0.4);
+    color: var(--rose);
+  }
+
+  .btn-danger:hover {
+    background: rgba(251, 113, 133, 0.14);
+    border-color: var(--rose);
+  }
+
+  .draft-status {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .status-banner {
+    display: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .status-banner.show { display: block; }
+  .status-banner.error {
+    background: rgba(251, 113, 133, 0.14);
+    border: 1px solid rgba(251, 113, 133, 0.45);
+    color: var(--rose);
+  }
+
+  /* Confirmation panel */
+  #confirmPanel {
+    display: none;
+  }
+
+  #confirmPanel.show { display: block; }
+
+  .confirm-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 700px) {
+    .confirm-summary { grid-template-columns: 1fr; }
+  }
+
+  .summary-box {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .summary-box h3 {
+    margin: 0 0 6px;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .summary-box p {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  /* Modal (Teacher View) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 960px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .modal-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-head h2 { margin: 0; font-size: 1.15rem; }
+
+  .modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .pin-row {
+    display: flex;
+    gap: 10px;
+    max-width: 420px;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0 20px;
+  }
+
+  .heat-item {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .heat-counts {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .resp-card {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+  }
+
+  .resp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .resp-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 680px) {
+    .resp-cols { grid-template-columns: 1fr; }
+  }
+
+  .resp-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+
+  .resp-box strong {
+    display: block;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .resp-box p {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--ink-soft);
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .mini-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .mini-pill.got-it { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+  .mini-pill.unsure { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+  .mini-pill.need-help { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+
+  footer {
+    text-align: center;
+    padding: 18px 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav class="topbar" aria-label="Navigation">
+    <div class="nav-group">
+      <a class="nav-btn" href="/">&larr; Synthesis Suite</a>
+      <a class="nav-btn" href="/year1-lessons">Year 1 Lessons</a>
+    </div>
+    <div class="nav-group">
+      <button type="button" class="nav-btn" id="themeToggle" onclick="toggleTheme()">Light Mode</button>
+      <button type="button" class="nav-btn teacher-btn" onclick="openTeacherModal()">Teacher Responses</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="badge">A-Level Music Technology &bull; Subtractive Synthesis Check-In</div>
+    <h1>What Do You Understand — and What&rsquo;s Still Unclear?</h1>
+    <p>Tell your teacher what makes sense so far and what you&rsquo;d like explained again from our subtractive synthesis lessons. Your responses help shape our next recap lesson.</p>
+  </header>
+
+  <div id="errorBanner" class="status-banner error" role="alert"></div>
+
+  <form id="checkinForm" novalidate>
+    <!-- Step 1: Student Name -->
+    <section class="card">
+      <span class="step-tag tag-blue">Step 1 &bull; About You</span>
+      <div class="card-header">
+        <h2>Your Name (Optional)</h2>
+      </div>
+      <div class="input-row">
+        <input
+          type="text"
+          id="studentName"
+          maxlength="80"
+          placeholder="Enter your name — or leave blank to submit anonymously"
+          aria-label="Your name (optional)"
+        />
+      </div>
+      <p class="helper-text">Adding your name lets your teacher follow up with you 1-to-1. Leave it blank if you&rsquo;d prefer to stay anonymous.</p>
+    </section>
+
+    <!-- Step 2: Written Feedback Boxes -->
+    <section class="card">
+      <span class="step-tag tag-purple">Step 2 &bull; Written Feedback</span>
+      <div class="card-header">
+        <h2>Your Subtractive Synthesis Feedback</h2>
+      </div>
+      <p class="helper-text" style="margin-bottom:16px;">Write as much or as little as you need in the boxes below. Be completely honest — knowing what&rsquo;s confusing is the most useful part!</p>
+
+      <div class="feedback-grid">
+        <div class="fb-box understand">
+          <label for="understandBox">&#10003; What I understand well</label>
+          <p class="fb-prompt">Which parts of subtractive synthesis feel clear? (e.g. oscillator waveforms, LPF cutoff &amp; resonance, ADSR stages, LFOs, Vital routing...)</p>
+          <textarea
+            id="understandBox"
+            maxlength="4000"
+            placeholder="Example: I understand how a sawtooth wave has lots of harmonics and how lowering the low-pass filter cutoff makes it darker..."
+          ></textarea>
+          <div class="char-meta">
+            <span>Auto-saved as you type</span>
+            <span id="understandCount">0 words</span>
+          </div>
+        </div>
+
+        <div class="fb-box dont-understand">
+          <label for="dontUnderstandBox">&#63; What I don&rsquo;t understand yet</label>
+          <p class="fb-prompt">Which concepts, terms, or Vital controls are still confusing or need more practice?</p>
+          <textarea
+            id="dontUnderstandBox"
+            maxlength="4000"
+            placeholder="Example: I'm still unsure about the difference between 12 dB/oct and 24 dB/oct filter slopes, or how to route an envelope to filter cutoff..."
+          ></textarea>
+          <div class="char-meta">
+            <span>No judgement — helps plan recap</span>
+            <span id="dontUnderstandCount">0 words</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fb-box questions">
+        <label for="questionsBox">&#128172; Questions or things you&rsquo;d like us to recap in class (Optional)</label>
+        <textarea
+          id="questionsBox"
+          maxlength="2000"
+          style="min-height: 86px;"
+          placeholder="Any specific question, Vital demo, or exam-style question you'd like us to go through together..."
+        ></textarea>
+        <div class="char-meta">
+          <span>Optional</span>
+          <span id="questionsCount">0 words</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Quick Topic Confidence Check -->
+    <section class="card">
+      <span class="step-tag tag-amber">Step 3 &bull; Quick Topic Check (Optional)</span>
+      <div class="card-header">
+        <h2>Rate Your Confidence on Lesson Topics</h2>
+      </div>
+      <p class="helper-text" style="margin-bottom:16px;">Tap any topics we&rsquo;ve covered in lessons to flag how confident you feel — great if you&rsquo;re not sure how to put it into words.</p>
+      <div id="topicsRoot"></div>
+    </section>
+
+    <!-- Submit Actions -->
+    <section class="card" style="padding: 18px 24px;">
+      <div class="actions">
+        <span class="draft-status" id="draftStatus">Draft auto-saves in this browser</span>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="clearForm()">Clear Form</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Submit Feedback &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </form>
+
+  <!-- Confirmation State -->
+  <section class="card" id="confirmPanel">
+    <span class="step-tag tag-green">Feedback Submitted</span>
+    <h2 style="margin-bottom:6px;">Thanks — your feedback has been saved!</h2>
+    <p class="helper-text" id="confirmMeta"></p>
+    <div class="confirm-summary" id="confirmSummary"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="startNewResponse()">Submit Another Response</button>
+      <a class="btn" href="/year1-lessons">Back to Year 1 Lessons</a>
+      <a class="btn" href="/">Synthesis Suite Home</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  RJC Audio &bull; A-Level Music Technology Interactive Synthesis Suite
+</footer>
+
+<!-- Teacher Responses Modal -->
+<div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="teacherModalTitle">Teacher View — Student Synthesis Check-Ins</h2>
+      <button type="button" class="btn btn-sm" onclick="closeTeacherModal()">Close &times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="teacherPinGate">
+        <p class="helper-text" style="margin-bottom:12px;">Enter the Teacher PIN to view all submitted student feedback and topic confidence totals.</p>
+        <form class="pin-row" onsubmit="event.preventDefault(); loadTeacherResponses();">
+          <input type="password" id="teacherPinInput" placeholder="Teacher PIN" autocomplete="off" />
+          <button type="submit" class="btn btn-primary" id="pinSubmitBtn">Unlock</button>
+        </form>
+        <p id="pinError" style="color:var(--rose); font-size:0.88rem; font-weight:700; margin-top:8px; display:none;"></p>
+      </div>
+
+      <div id="teacherDashboard" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <div>
+            <strong id="respCountHeading" style="font-size:1.05rem;">0 Responses</strong>
+            <span class="helper-text" id="respSourceNote" style="margin-left:8px;"></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="teacherSearch" placeholder="Search responses..." style="width:210px; padding:7px 11px; font-size:0.85rem;" oninput="renderTeacherList()" />
+            <button type="button" class="btn btn-sm" onclick="loadTeacherResponses()">Refresh</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportCsv()">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="heatmapWrap" style="display:none;">
+          <div class="lesson-group-title">Topics Needing Most Recap (Sorted by Need Help / Unsure)</div>
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+        </div>
+
+        <div class="lesson-group-title" style="margin-top:8px;">Individual Student Responses</div>
+        <div id="teacherRespList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LESSON_TOPICS = [
+    {
+      group: 'Lesson 1 — Building Blocks',
+      items: [
+        { id: 'signal-flow', label: 'Signal Flow (VCO → VCF → VCA)' },
+        { id: 'oscillators', label: 'Oscillators & Waveforms (Sine/Tri/Saw/Sq)' },
+        { id: 'filters', label: 'Filters (LPF / HPF / BPF, Cutoff & Q)' },
+        { id: 'adsr', label: 'ADSR Envelopes (Amp & Filter)' },
+        { id: 'lfos', label: 'LFOs (Vibrato, Tremolo, Filter Wobble)' }
+      ]
+    },
+    {
+      group: 'Lesson 2 — Width, Slopes, Voicing & Expression',
+      items: [
+        { id: 'white-noise', label: 'White Noise (Vital SMP & Routing)' },
+        { id: 'unison', label: 'Unison Mode (Voices & Detune)' },
+        { id: 'filter-slopes', label: 'Filter Slopes (12 vs 24 dB/oct)' },
+        { id: 'voicing', label: 'Mono / Legato vs Polyphony' },
+        { id: 'glide', label: 'Glide / Portamento' },
+        { id: 'vel-keytrack', label: 'Velocity & Key Tracking (Note)' }
+      ]
+    },
+    {
+      group: 'Lesson 3 — Waveforms, Arpeggiators, Macros & FX',
+      items: [
+        { id: 'wavetables', label: 'Complex Waveforms & Wavetables' },
+        { id: 'arpeggiators', label: 'Arpeggiators & MIDI FX' },
+        { id: 'macros', label: 'Macros & Automation' },
+        { id: 'fx-order', label: 'Built-In Effects & Signal Order' }
+      ]
+    }
+  ];
+
+  const TOPIC_LABEL_MAP = {};
+  LESSON_TOPICS.forEach((g) => g.items.forEach((t) => { TOPIC_LABEL_MAP[t.id] = t.label; }));
+
+  const DRAFT_KEY = 'synth_student_checkin_draft_v1';
+  const LOCAL_FALLBACK_KEY = 'synth_student_checkin_local_v1';
+  const THEME_KEY = 'synth_student_checkin_theme';
+
+  let topicRatings = {};
+  let teacherResponsesCache = [];
+  let activeTeacherPin = '';
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function countWords(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+  }
+
+  function updateWordCounts() {
+    const u = countWords(document.getElementById('understandBox').value);
+    const d = countWords(document.getElementById('dontUnderstandBox').value);
+    const q = countWords(document.getElementById('questionsBox').value);
+    document.getElementById('understandCount').textContent = `${u} ${u === 1 ? 'word' : 'words'}`;
+    document.getElementById('dontUnderstandCount').textContent = `${d} ${d === 1 ? 'word' : 'words'}`;
+    document.getElementById('questionsCount').textContent = `${q} ${q === 1 ? 'word' : 'words'}`;
+  }
+
+  function renderTopics() {
+    const root = document.getElementById('topicsRoot');
+    root.innerHTML = LESSON_TOPICS.map((group) => `
+      <div class="lesson-group">
+        <div class="lesson-group-title">${escapeHtml(group.group)}</div>
+        <div class="topic-list">
+          ${group.items.map((item) => {
+            const state = topicRatings[item.id] || '';
+            return `
+              <div class="topic-row" data-topic="${item.id}" data-state="${state}">
+                <div class="topic-name">${escapeHtml(item.label)}</div>
+                <div class="rag-btns" role="group" aria-label="Confidence for ${escapeHtml(item.label)}">
+                  <button type="button" class="rag-btn ${state === 'got-it' ? 'active-green' : ''}" onclick="setTopicRating('${item.id}', 'got-it')">Got it</button>
+                  <button type="button" class="rag-btn ${state === 'unsure' ? 'active-amber' : ''}" onclick="setTopicRating('${item.id}', 'unsure')">Unsure</button>
+                  <button type="button" class="rag-btn ${state === 'need-help' ? 'active-rose' : ''}" onclick="setTopicRating('${item.id}', 'need-help')">Need help</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setTopicRating(topicId, value) {
+    if (topicRatings[topicId] === value) {
+      delete topicRatings[topicId];
+    } else {
+      topicRatings[topicId] = value;
+    }
+    renderTopics();
+    saveDraft();
+  }
+
+  function saveDraft() {
+    const draft = {
+      studentName: document.getElementById('studentName').value,
+      understandText: document.getElementById('understandBox').value,
+      dontUnderstandText: document.getElementById('dontUnderstandBox').value,
+      questionsText: document.getElementById('questionsBox').value,
+      topicRatings
+    };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      document.getElementById('draftStatus').textContent = 'Draft saved locally';
+    } catch (_) {}
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (typeof d.studentName === 'string') document.getElementById('studentName').value = d.studentName;
+      if (typeof d.understandText === 'string') document.getElementById('understandBox').value = d.understandText;
+      if (typeof d.dontUnderstandText === 'string') document.getElementById('dontUnderstandBox').value = d.dontUnderstandText;
+      if (typeof d.questionsText === 'string') document.getElementById('questionsBox').value = d.questionsText;
+      if (d.topicRatings && typeof d.topicRatings === 'object') topicRatings = d.topicRatings;
+    } catch (_) {}
+  }
+
+  function clearForm() {
+    document.getElementById('studentName').value = '';
+    document.getElementById('understandBox').value = '';
+    document.getElementById('dontUnderstandBox').value = '';
+    document.getElementById('questionsBox').value = '';
+    topicRatings = {};
+    renderTopics();
+    updateWordCounts();
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    document.getElementById('draftStatus').textContent = 'Form cleared';
+    hideError();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBanner');
+    el.textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function hideError() {
+    document.getElementById('errorBanner').classList.remove('show');
+  }
+
+  function saveLocalFallback(payload) {
+    try {
+      const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
+      list.unshift({
+        id: 'local-' + Date.now(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list.slice(0, 100)));
+    } catch (_) {}
+  }
+
+  document.getElementById('checkinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const studentName = document.getElementById('studentName').value.trim();
+    const understandText = document.getElementById('understandBox').value.trim();
+    const dontUnderstandText = document.getElementById('dontUnderstandBox').value.trim();
+    const questionsText = document.getElementById('questionsBox').value.trim();
+
+    if (!understandText && !dontUnderstandText && !questionsText && Object.keys(topicRatings).length === 0) {
+      showError('Please write something in at least one box (or rate a topic) before submitting.');
+      return;
+    }
+
+    const payload = {
+      studentName: studentName || 'Anonymous',
+      understandText,
+      dontUnderstandText,
+      questionsText,
+      topicRatings
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    let savedRemotely = false;
+    try {
+      const res = await fetch('/api/v1/student-checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        savedRemotely = true;
+      } else if (res.status === 400) {
+        throw new Error(data.error || 'Please check your response and try again.');
+      } else {
+        saveLocalFallback(payload);
+      }
+    } catch (err) {
+      if (err.message && err.message.includes('Please')) {
+        showError(err.message);
+        btn.disabled = false;
+        btn.innerHTML = 'Submit Feedback &rarr;';
+        return;
+      }
+      // Offline / local preview fallback
+      saveLocalFallback(payload);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Submit Feedback &rarr;';
+    }
+
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+
+    document.getElementById('checkinForm').style.display = 'none';
+    const confirmPanel = document.getElementById('confirmPanel');
+    document.getElementById('confirmMeta').textContent = savedRemotely
+      ? `Submitted as ${payload.studentName} • Sent directly to your teacher.`
+      : `Submitted as ${payload.studentName} • Saved locally in this browser (preview mode).`;
+
+    document.getElementById('confirmSummary').innerHTML = `
+      <div class="summary-box">
+        <h3 style="color:var(--green);">What I understand well</h3>
+        <p>${escapeHtml(payload.understandText || '—')}</p>
+      </div>
+      <div class="summary-box">
+        <h3 style="color:var(--rose);">What I don't understand yet</h3>
+        <p>${escapeHtml(payload.dontUnderstandText || '—')}</p>
+      </div>
+      ${payload.questionsText ? `
+        <div class="summary-box" style="grid-column: 1 / -1;">
+          <h3 style="color:var(--blue);">Questions / Recap Requests</h3>
+          <p>${escapeHtml(payload.questionsText)}</p>
+        </div>
+      ` : ''}
+    `;
+    confirmPanel.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function startNewResponse() {
+    clearForm();
+    document.getElementById('confirmPanel').classList.remove('show');
+    document.getElementById('checkinForm').style.display = 'block';
+  }
+
+  /* Theme toggle */
+  function applyTheme(mode) {
+    document.body.classList.toggle('light', mode === 'light');
+    document.getElementById('themeToggle').textContent = mode === 'light' ? 'Dark Mode' : 'Light Mode';
+  }
+
+  function toggleTheme() {
+    const next = document.body.classList.contains('light') ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+  }
+
+  /* Teacher Modal */
+  function openTeacherModal() {
+    document.getElementById('teacherModal').classList.add('open');
+    if (activeTeacherPin) {
+      loadTeacherResponses();
+    } else {
+      setTimeout(() => document.getElementById('teacherPinInput').focus(), 50);
+    }
+  }
+
+  function closeTeacherModal() {
+    document.getElementById('teacherModal').classList.remove('open');
+  }
+
+  document.getElementById('teacherModal').addEventListener('click', (e) => {
+    if (e.target.id === 'teacherModal') closeTeacherModal();
+  });
+
+  async function loadTeacherResponses() {
+    const pinInput = document.getElementById('teacherPinInput');
+    const pin = activeTeacherPin || pinInput.value.trim();
+    const errEl = document.getElementById('pinError');
+    errEl.style.display = 'none';
+
+    if (!pin) {
+      errEl.textContent = 'Please enter the Teacher PIN.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('pinSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Loading...';
+
+    let responses = [];
+    let sourceNote = '';
+
+    try {
+      const res = await fetch(`/api/v1/student-checkin?pin=${encodeURIComponent(pin)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        throw new Error(data.error || 'Incorrect Teacher PIN');
+      }
+      if (!res.ok) {
+        throw new Error('API_UNAVAILABLE');
+      }
+      responses = data.responses || [];
+      activeTeacherPin = pin;
+      sourceNote = '(Live database)';
+    } catch (err) {
+      if (err.message === 'Incorrect Teacher PIN' || err.message === 'Valid Teacher PIN required') {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Unlock';
+        return;
+      }
+      // Local preview fallback if PIN matches
+      if (pin !== '01823') {
+        errEl.textContent = 'Incorrect Teacher PIN';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Unlock';
+        return;
+      }
+      activeTeacherPin = pin;
+      try { responses = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]'); } catch (_) {}
+      sourceNote = '(Local preview storage)';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Unlock';
+    }
+
+    teacherResponsesCache = responses;
+    document.getElementById('teacherPinGate').style.display = 'none';
+    document.getElementById('teacherDashboard').style.display = 'block';
+    document.getElementById('respSourceNote').textContent = sourceNote;
+    renderTeacherHeatmap();
+    renderTeacherList();
+  }
+
+  function renderTeacherHeatmap() {
+    const counts = {};
+    teacherResponsesCache.forEach((r) => {
+      const tr = r.topicRatings || {};
+      Object.entries(tr).forEach(([topicId, val]) => {
+        if (!counts[topicId]) counts[topicId] = { 'need-help': 0, unsure: 0, 'got-it': 0 };
+        if (counts[topicId][val] !== undefined) counts[topicId][val]++;
+      });
+    });
+
+    const entries = Object.entries(counts).sort((a, b) => {
+      const scoreA = a[1]['need-help'] * 3 + a[1].unsure;
+      const scoreB = b[1]['need-help'] * 3 + b[1].unsure;
+      return scoreB - scoreA;
+    });
+
+    const wrap = document.getElementById('heatmapWrap');
+    const grid = document.getElementById('heatmapGrid');
+    if (entries.length === 0) {
+      wrap.style.display = 'none';
+      return;
+    }
+
+    wrap.style.display = 'block';
+    grid.innerHTML = entries.map(([topicId, c]) => `
+      <div class="heat-item">
+        <div style="font-weight:700;">${escapeHtml(TOPIC_LABEL_MAP[topicId] || topicId)}</div>
+        <div class="heat-counts">
+          <span style="color:var(--rose);">Need help: ${c['need-help']}</span>
+          <span style="color:var(--amber);">Unsure: ${c.unsure}</span>
+          <span style="color:var(--green);">Got it: ${c['got-it']}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTeacherList() {
+    const q = (document.getElementById('teacherSearch').value || '').trim().toLowerCase();
+    const filtered = teacherResponsesCache.filter((r) => {
+      if (!q) return true;
+      const blob = `${r.studentName} ${r.understandText} ${r.dontUnderstandText} ${r.questionsText}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    document.getElementById('respCountHeading').textContent =
+      `${filtered.length} ${filtered.length === 1 ? 'Response' : 'Responses'}`;
+
+    const listEl = document.getElementById('teacherRespList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<p class="helper-text">No student responses yet.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((r) => {
+      const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('en-GB', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+      }) : '';
+      const pills = Object.entries(r.topicRatings || {}).map(([tid, state]) => {
+        const stateLabel = state === 'got-it' ? 'Got it' : state === 'unsure' ? 'Unsure' : 'Need help';
+        return `<span class="mini-pill ${escapeHtml(state)}">${escapeHtml(TOPIC_LABEL_MAP[tid] || tid)}: ${stateLabel}</span>`;
+      }).join('');
+
+      return `
+        <div class="resp-card">
+          <div class="resp-head">
+            <div>
+              <strong>${escapeHtml(r.studentName || 'Anonymous')}</strong>
+              <span class="helper-text" style="margin-left:8px;">${escapeHtml(dt)}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteResponse('${escapeHtml(r.id)}')">Delete</button>
+          </div>
+          <div class="resp-cols">
+            <div class="resp-box">
+              <strong style="color:var(--green);">Understands well</strong>
+              <p>${escapeHtml(r.understandText || '—')}</p>
+            </div>
+            <div class="resp-box">
+              <strong style="color:var(--rose);">Doesn't understand yet</strong>
+              <p>${escapeHtml(r.dontUnderstandText || '—')}</p>
+            </div>
+          </div>
+          ${r.questionsText ? `
+            <div class="resp-box" style="margin-top:10px;">
+              <strong style="color:var(--blue);">Questions / Recap Requests</strong>
+              <p>${escapeHtml(r.questionsText)}</p>
+            </div>
+          ` : ''}
+          ${pills ? `<div class="pill-list">${pills}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function deleteResponse(id) {
+    if (!confirm('Delete this student response?')) return;
+    if (String(id).startsWith('local-')) {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]')
+          .filter((item) => item.id !== id);
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
+      } catch (_) {}
+      teacherResponsesCache = teacherResponsesCache.filter((r) => r.id !== id);
+      renderTeacherHeatmap();
+      renderTeacherList();
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/v1/student-checkin?pin=${encodeURIComponent(activeTeacherPin)}&id=${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        teacherResponsesCache = teacherResponsesCache.filter((r) => r.id !== id);
+        renderTeacherHeatmap();
+        renderTeacherList();
+      }
+    } catch (_) {}
+  }
+
+  function exportCsv() {
+    const headers = ['Date', 'Student Name', 'Understands Well', 'Does Not Understand Yet', 'Questions / Recap', 'Topic Ratings'];
+    const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = [headers.map(csvCell).join(',')];
+
+    teacherResponsesCache.forEach((r) => {
+      const ratingsStr = Object.entries(r.topicRatings || {})
+        .map(([k, v]) => `${TOPIC_LABEL_MAP[k] || k}=${v}`)
+        .join('; ');
+      rows.push([
+        r.createdAt || '',
+        r.studentName || 'Anonymous',
+        r.understandText || '',
+        r.dontUnderstandText || '',
+        r.questionsText || '',
+        ratingsStr
+      ].map(csvCell).join(','));
+    });
+
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `synthesis-student-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* Init */
+  ['studentName', 'understandBox', 'dontUnderstandBox', 'questionsBox'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => {
+      updateWordCounts();
+      saveDraft();
+    });
+  });
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'light') applyTheme('light');
+  } catch (_) {}
+
+  loadDraft();
+  renderTopics();
+  updateWordCounts();
+</script>
+</body>
+</html>
